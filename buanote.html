@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuaNote — หน้าหลัก ปฏิทิน ตารางประจำวัน &amp; โน้ตช่วยเตือน</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-main: #F07AA7;
+      --pink-soft: #FCE8F0;
+      --blue-main: #6B9BD2;
+      --blue-soft: #EAF2FC;
+      --green-main: #7AA35E;
+      --green-soft: #EDF5E6;
+      --cream-bg: #FFFDF8;
+    }
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #FFF3F7 0%, #F2F7FF 52%, #F3FAF0 100%);
+      min-height: 100vh;
+      color: #2D3142;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 8px 28px -12px rgba(148, 163, 184, 0.25);
+    }
+    .soft-pink-shadow {
+      box-shadow: 0 6px 20px -6px rgba(240, 122, 167, 0.35);
+    }
+    .hero-banner {
+      background: linear-gradient(125deg, #FDE2EE 0%, #FCE9F3 45%, #EAF3FC 100%);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #CBD5E1; }
+
+    .toggle-track { transition: background-color 0.2s ease; }
+    .toggle-thumb { transition: transform 0.2s ease; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast { animation: fadeSlideUp 0.25s ease-out; }
+
+    /* 4 Theme Palettes */
+    body[data-theme="pink"] {
+      --theme-bg: linear-gradient(135deg, #FFF3F7 0%, #F2F7FF 52%, #F3FAF0 100%);
+      --theme-accent: #F07AA7;
+      --theme-accent-hover: #E26494;
+      --theme-accent-soft: #FCE8F0;
+      --theme-accent-text: #D95988;
+    }
+    body[data-theme="blue"] {
+      --theme-bg: linear-gradient(135deg, #EFF6FF 0%, #F0F9FF 55%, #F5F3FF 100%);
+      --theme-accent: #6B9BD2;
+      --theme-accent-hover: #5384BE;
+      --theme-accent-soft: #E6F0FB;
+      --theme-accent-text: #4676B2;
+    }
+    body[data-theme="green"] {
+      --theme-bg: linear-gradient(135deg, #F1F8EC 0%, #F6FAF3 55%, #FFFDF5 100%);
+      --theme-accent: #7AA35E;
+      --theme-accent-hover: #648C4A;
+      --theme-accent-soft: #EBF4E4;
+      --theme-accent-text: #567E3E;
+    }
+    body[data-theme="dark"] {
+      --theme-bg: linear-gradient(135deg, #1A1D29 0%, #202536 55%, #1D242E 100%);
+      --theme-accent: #EC7FA9;
+      --theme-accent-hover: #DE6896;
+      --theme-accent-soft: rgba(236, 127, 169, 0.16);
+      --theme-accent-text: #F7A3C4;
+      color: #E2E8F0;
+    }
+    body {
+      background: var(--theme-bg) !important;
+    }
+    body[data-theme="dark"] .glass-card {
+      background: rgba(34, 39, 56, 0.94);
+      border-color: rgba(71, 85, 105, 0.55);
+      color: #E2E8F0;
+    }
+    body[data-theme="dark"] .hero-banner {
+      background: linear-gradient(125deg, #2C2438 0%, #272D42 55%, #23303B 100%);
+      border-color: rgba(71, 85, 105, 0.5);
+    }
+    body[data-theme="dark"] .text-slate-800,
+    body[data-theme="dark"] .text-slate-700 { color: #F1F5F9 !important; }
+    body[data-theme="dark"] .text-slate-600,
+    body[data-theme="dark"] .text-slate-500 { color: #CBD5E1 !important; }
+    body[data-theme="dark"] .bg-white,
+    body[data-theme="dark"] .bg-slate-50,
+    body[data-theme="dark"] .bg-slate-50\/80,
+    body[data-theme="dark"] .bg-slate-50\/90,
+    body[data-theme="dark"] .bg-slate-50\/70,
+    body[data-theme="dark"] #dailyNoteTextarea,
+    body[data-theme="dark"] #notesTabTextarea {
+      background-color: #2A3044 !important;
+      color: #F1F5F9 !important;
+      border-color: rgba(100, 116, 139, 0.45) !important;
+    }
+    body[data-theme="dark"] input,
+    body[data-theme="dark"] select,
+    body[data-theme="dark"] textarea {
+      background-color: #2A3044 !important;
+      color: #F1F5F9 !important;
+      border-color: rgba(100, 116, 139, 0.45) !important;
+    }
+    .theme-btn-bg {
+      background-color: var(--theme-accent) !important;
+    }
+    .theme-btn-bg:hover {
+      background-color: var(--theme-accent-hover) !important;
+    }
+  </style>
+</head>
+<body data-theme="pink" class="pb-24 lg:pb-6 antialiased">
+  <!-- Dreamy Grainy Risograph-Gradient Lotus & Swirling Stems (SVG Defs + Background Corners) -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+    <defs>
+      <!-- Risograph Stipple Grain Filter -->
+      <filter id="risoGrain" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.16 0" in="noise" result="softNoise"/>
+        <feComposite operator="in" in2="SourceGraphic" in="softNoise" result="clippedNoise"/>
+        <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise"/>
+      </filter>
+
+      <!-- Pink-to-Peach-to-Cream Petal Gradients -->
+      <linearGradient id="petalGradA" x1="0%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#F27BA5"/>
+        <stop offset="55%" stop-color="#F7B2AE"/>
+        <stop offset="100%" stop-color="#FBE4B9"/>
+      </linearGradient>
+      <linearGradient id="petalGradB" x1="20%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EC6A99"/>
+        <stop offset="50%" stop-color="#F6A2AE"/>
+        <stop offset="100%" stop-color="#FDE8C8"/>
+      </linearGradient>
+      <linearGradient id="petalGradC" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FBE6C2"/>
+        <stop offset="55%" stop-color="#F8A8B8"/>
+        <stop offset="100%" stop-color="#EB6B9B"/>
+      </linearGradient>
+
+      <!-- Sage-Teal-Gold Lily Pad & Swirling Stem Gradients -->
+      <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#5B9B94"/>
+        <stop offset="55%" stop-color="#90B46B"/>
+        <stop offset="100%" stop-color="#E7D88A"/>
+      </linearGradient>
+      <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E6D28E"/>
+        <stop offset="55%" stop-color="#9AB973"/>
+        <stop offset="100%" stop-color="#87AEDB"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-60">
+    <!-- Top-Left Swirling Stem & Pastel Lotus Bud -->
+    <svg class="hidden sm:block absolute -top-6 -left-6 w-72 h-72" viewBox="0 0 260 260" fill="none" filter="url(#risoGrain)">
+      <path d="M18 240 C30 165, 115 155, 118 92 C120 45, 75 28, 52 52 C35 70, 58 95, 82 82" stroke="url(#stemGrad)" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+      <ellipse cx="62" cy="188" rx="46" ry="16" transform="rotate(-14 62 188)" fill="url(#leafGrad)" opacity="0.55"/>
+      <g transform="translate(118, 96) rotate(-18)">
+        <path d="M0 44 C-32 32, -40 -10, -14 -34 C-2 -10, 0 18, 0 44Z" fill="url(#petalGradA)"/>
+        <path d="M0 44 C32 32, 40 -10, 14 -34 C2 -10, 0 18, 0 44Z" fill="url(#petalGradC)"/>
+        <path d="M0 44 C-18 12, -16 -24, 0 -46 C16 -24, 18 12, 0 44Z" fill="url(#petalGradB)"/>
+      </g>
+    </svg>
+
+    <!-- Bottom-Right Grainy Lotus Bloom & Lily Pads -->
+    <svg class="hidden sm:block absolute -bottom-8 -right-8 w-80 h-80" viewBox="0 0 280 280" fill="none" filter="url(#risoGrain)">
+      <path d="M250 268 C210 205, 125 215, 115 140 C108 92, 155 70, 178 96" stroke="url(#stemGrad)" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.8"/>
+      <ellipse cx="188" cy="222" rx="64" ry="20" transform="rotate(-8 188 222)" fill="url(#leafGrad)" opacity="0.65"/>
+      <ellipse cx="105" cy="240" rx="34" ry="12" transform="rotate(10 105 240)" fill="url(#leafGrad)" opacity="0.5"/>
+      <g transform="translate(168, 172) rotate(-10)">
+        <path d="M0 48 C-46 40, -64 -4, -34 -36 C-12 -18, -4 14, 0 48Z" fill="url(#petalGradA)"/>
+        <path d="M0 48 C46 40, 64 -4, 34 -36 C12 -18, 4 14, 0 48Z" fill="url(#petalGradC)"/>
+        <path d="M0 48 C-26 24, -28 -26, -6 -50 C6 -22, 6 16, 0 48Z" fill="url(#petalGradB)"/>
+        <path d="M0 48 C26 24, 28 -26, 6 -50 C-6 -22, -6 16, 0 48Z" fill="url(#petalGradA)" opacity="0.92"/>
+        <path d="M0 48 C-12 10, -10 -32, 0 -58 C10 -32, 12 10, 0 48Z" fill="url(#petalGradB)"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Main Responsive Layout Shell -->
+  <div class="relative z-10 max-w-[1380px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5 flex flex-col lg:flex-row gap-4 sm:gap-6">
+    <!-- Left Sidebar (PC Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-60 shrink-0 glass-card rounded-3xl p-4 h-[calc(100vh-2.5rem)] sticky top-5 justify-between">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 px-2 py-2 mb-5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-100 via-rose-50 to-sky-100 border border-pink-200/70 flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none">
+              <path d="M20 31 C11 31 6 23 9 15 C14 17 17 23 20 31Z" fill="#F48FB1" opacity="0.85"/>
+              <path d="M20 31 C29 31 34 23 31 15 C26 17 23 23 20 31Z" fill="#F48FB1" opacity="0.85"/>
+              <path d="M20 31 C15 21 16 11 20 6 C24 11 25 21 20 31Z" fill="#EC6D9A"/>
+              <ellipse cx="20" cy="33" rx="12" ry="2.8" fill="#8FB26B" opacity="0.7"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-800 leading-none">Bua<span class="text-[#E86A98]">Note</span></h1>
+            <p class="text-[11px] text-slate-400 mt-1">Minimal Planner</p>
+          </div>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="space-y-1.5" aria-label="เมนูหลัก">
+          <button type="button" data-tab="home" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>หน้าหลัก (Home)</span>
+          </button>
+          <button type="button" data-tab="calendar" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span>ปฏิทิน</span>
+          </button>
+          <button type="button" data-tab="schedule" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>ตารางประจำวัน</span>
+          </button>
+          <button type="button" data-tab="notes" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>โน้ตประจำวัน</span>
+          </button>
+          <button type="button" data-tab="reminders" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span>แจ้งเตือนโน้ต</span>
+          </button>
+          <button type="button" data-tab="horoscope" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
+            <span>ดูดวงประจำวัน</span>
+          </button>
+          <button type="button" data-tab="settings" class="sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>ตั้งค่า</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom Info -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-pink-50/90 to-sky-50/70 border border-pink-100">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#7AA35E]"></span>
+          <span class="text-xs font-semibold text-slate-700">วันที่เลือกอยู่</span>
+        </div>
+        <p id="sidebarSelectedDate" class="text-xs font-medium text-[#D95988] mb-2">8 ธ.ค. 2026</p>
+        <button id="sidebarTodayBtn" type="button" class="w-full py-1.5 rounded-xl bg-white hover:bg-pink-50 text-[11px] font-semibold text-slate-600 border border-slate-200/80 transition">
+          กลับสู่วันนี้
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 min-w-0 space-y-4 sm:space-y-5">
+      <!-- Top Header Bar -->
+      <header class="relative z-30 glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Mobile Logo -->
+        <div class="flex lg:hidden items-center gap-2 shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-100 to-sky-100 border border-pink-200/70 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none">
+              <path d="M20 31 C11 31 6 23 9 15 C14 17 17 23 20 31Z" fill="#F48FB1"/>
+              <path d="M20 31 C29 31 34 23 31 15 C26 17 23 23 20 31Z" fill="#F48FB1"/>
+              <path d="M20 31 C15 21 16 11 20 6 C24 11 25 21 20 31Z" fill="#EC6D9A"/>
+            </svg>
+          </div>
+          <span class="text-base font-bold text-slate-800">Bua<span class="text-[#E86A98]">Note</span></span>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-md relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ค้นหางาน, นัดหมาย, โน้ต..."
+            class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-200/80 focus:border-pink-300 rounded-xl outline-none transition"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs px-1" title="ล้างคำค้นหา">✕</button>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="todayQuickBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl bg-pink-50 text-[#D95988] hover:bg-pink-100 border border-pink-200/70 transition">
+            วันนี้
+          </button>
+          <div class="relative">
+            <button id="notifBellBtn" type="button" class="relative p-2 rounded-xl bg-pink-50/70 hover:bg-pink-100 border border-pink-200/70 text-[#D95988] transition" aria-label="การแจ้งเตือน">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E86A98] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 glass-card rounded-2xl p-3.5 z-50 shadow-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-sm font-semibold text-slate-800">แจ้งเตือนที่เปิดใช้งาน</span>
+                <button id="closeNotifDropdown" type="button" class="text-xs text-slate-400 hover:text-slate-600">ปิด</button>
+              </div>
+              <div id="notifDropdownList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Search Results Panel -->
+      <div id="searchResultsPanel" class="hidden glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-800">ผลการค้นหา "<span id="searchQueryLabel" class="text-[#D95988]"></span>"</h2>
+          <button id="closeSearchPanelBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800">ปิดผลการค้นหา</button>
+        </div>
+        <div id="searchResultsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- 1-Day-Ahead Weekday Holiday / Festival Alert Banner -->
+      <div id="holidayPreAlertBanner" class="hidden glass-card rounded-2xl px-4 py-3 border-l-4 border-l-amber-400 flex items-center justify-between gap-3 bg-amber-50/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg shrink-0">📣</span>
+          <p id="holidayPreAlertText" class="text-xs sm:text-sm font-medium text-amber-900 truncate"></p>
+        </div>
+        <button id="dismissHolidayAlertBtn" type="button" class="text-xs text-amber-700 hover:text-amber-900 px-2 py-1 rounded-lg hover:bg-amber-100/70 shrink-0">รับทราบ</button>
+      </div>
+
+      <!-- ==================== TAB 1: HOME DASHBOARD (หน้าหลัก) ==================== -->
+      <div id="view-home" class="tab-view space-y-4 sm:space-y-5">
+        <!-- Hero Greeting Banner (Inspired by Bubbleglam & Home Card) -->
+        <div class="hero-banner rounded-3xl p-5 sm:p-7 border border-pink-100 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="relative z-10 max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[#D95988] text-xs font-semibold mb-2.5 shadow-sm">
+              ✨ BuaNote Workspace
+            </span>
+            <h2 id="homeGreetingTitle" class="text-xl sm:text-2xl font-bold text-slate-800 mb-1.5">สวัสดี, วันอังคารที่ 8 ธ.ค. 2026</h2>
+            <p id="homeGreetingSubtitle" class="text-xs sm:text-sm text-slate-600 mb-4">วันนี้มี 4 กิจกรรมรออยู่ และบันทึกนัดหมายพร้อมแจ้งเตือน</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-goto="calendar" class="goto-btn px-4 py-2 rounded-full bg-[#F07AA7] hover:bg-[#E26494] text-white text-xs font-semibold soft-pink-shadow transition">
+                เปิดปฏิทิน &amp; เขียนโน้ต
+              </button>
+              <button type="button" data-goto="schedule" class="goto-btn px-4 py-2 rounded-full bg-white/90 hover:bg-white text-slate-700 text-xs font-semibold border border-pink-100 transition">
+                จัดการตารางวันนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- Dreamy Grainy Risograph-Gradient Lotus Illustration -->
+          <div class="relative z-10 self-end sm:self-center shrink-0">
+            <svg class="w-36 h-36 sm:w-44 sm:h-44 drop-shadow-sm" viewBox="0 0 200 200" fill="none" filter="url(#risoGrain)">
+              <!-- Swirling organic stem -->
+              <path d="M36 186 C42 145, 78 140, 96 128 C126 108, 152 128, 154 96 C156 68, 124 62, 128 84" stroke="url(#stemGrad)" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+              <!-- Teal-Sage-Gold Lily Pads -->
+              <ellipse cx="106" cy="146" rx="64" ry="17" transform="rotate(-4 106 146)" fill="url(#leafGrad)" opacity="0.8"/>
+              <path d="M62 144 Q106 138 146 146" stroke="#FDF4DC" stroke-width="1.4" opacity="0.65" fill="none"/>
+              <ellipse cx="52" cy="160" rx="28" ry="9" transform="rotate(8 52 160)" fill="url(#leafGrad)" opacity="0.6"/>
+              <!-- Main Lotus Bloom (Overlapping Grainy Gradient Petals) -->
+              <g transform="translate(104, 112)">
+                <path d="M0 32 C-48 28, -66 -12, -36 -38 C-16 -20, -6 6, 0 32Z" fill="url(#petalGradA)"/>
+                <path d="M0 32 C48 28, 66 -12, 36 -38 C16 -20, 6 6, 0 32Z" fill="url(#petalGradC)"/>
+                <path d="M0 32 C-28 18, -34 -30, -10 -52 C-2 -24, 0 6, 0 32Z" fill="url(#petalGradB)"/>
+                <path d="M0 32 C28 18, 34 -30, 10 -52 C2 -24, 0 6, 0 32Z" fill="url(#petalGradA)" opacity="0.95"/>
+                <path d="M0 32 C-15 0, -14 -42, 0 -64 C14 -42, 15 0, 0 32Z" fill="url(#petalGradB)"/>
+                <!-- Delicate petal veins -->
+                <path d="M0 28 C-6 2, -6 -24, 0 -46" stroke="#FFF4E0" stroke-width="1.2" opacity="0.55" fill="none"/>
+                <path d="M0 28 C-16 8, -22 -14, -14 -34" stroke="#FFF4E0" stroke-width="1" opacity="0.45" fill="none"/>
+                <path d="M0 28 C16 8, 22 -14, 14 -34" stroke="#FFF4E0" stroke-width="1" opacity="0.45" fill="none"/>
+              </g>
+              <!-- Secondary Small Lotus Bud -->
+              <g transform="translate(46, 98) rotate(-22) scale(0.55)">
+                <path d="M0 32 C-26 22, -30 -12, -10 -34 C-2 -10, 0 12, 0 32Z" fill="url(#petalGradA)"/>
+                <path d="M0 32 C26 22, 30 -12, 10 -34 C2 -10, 0 12, 0 32Z" fill="url(#petalGradC)"/>
+                <path d="M0 32 C-12 6, -12 -22, 0 -42 C12 -22, 12 6, 0 32Z" fill="url(#petalGradB)"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4 Quick-Access Pastel Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <button type="button" data-goto="calendar" class="goto-btn text-left p-4 rounded-3xl bg-[#FCEAF1] hover:bg-[#FADCE8] border border-pink-100 transition group">
+            <div class="w-10 h-10 rounded-2xl bg-white/90 text-[#E86A98] flex items-center justify-center mb-3 shadow-sm group-hover:scale-105 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">ปฏิทิน</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">เลือกวัน &amp; จดนัดหมาย</p>
+          </button>
+
+          <button type="button" data-goto="schedule" class="goto-btn text-left p-4 rounded-3xl bg-[#EAF3FC] hover:bg-[#DCEBFA] border border-sky-100 transition group">
+            <div class="w-10 h-10 rounded-2xl bg-white/90 text-[#5B8EC9] flex items-center justify-center mb-3 shadow-sm group-hover:scale-105 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">ตาราง</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">แก้ไข &amp; เลือกเวลาเอง</p>
+          </button>
+
+          <button type="button" data-goto="notes" class="goto-btn text-left p-4 rounded-3xl bg-[#EEF6E7] hover:bg-[#E2F0D7] border border-emerald-100 transition group">
+            <div class="w-10 h-10 rounded-2xl bg-white/90 text-[#68914D] flex items-center justify-center mb-3 shadow-sm group-hover:scale-105 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">โน้ต</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">บันทึกกิจวัตรประจำวัน</p>
+          </button>
+
+          <button type="button" data-goto="reminders" class="goto-btn text-left p-4 rounded-3xl bg-[#FFF3E4] hover:bg-[#FCE8CF] border border-amber-100 transition group">
+            <div class="w-10 h-10 rounded-2xl bg-white/90 text-[#D98B3A] flex items-center justify-center mb-3 shadow-sm group-hover:scale-105 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">แจ้งเตือน</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">ตั้งเวลาเตือนโน้ตสำคัญ</p>
+          </button>
+        </div>
+
+        <!-- Home Bottom Grid: Progress + Quick Schedule + Note Preview + Upcoming Reminders -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <!-- Progress & Next Task + Quick Schedule -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Today Progress Card -->
+            <div class="glass-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-bold text-slate-800">ความคืบหน้าวันนี้</h3>
+                <span id="homeProgressPercent" class="text-sm font-bold text-[#D95988]">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+                <div id="homeProgressBar" class="h-full bg-gradient-to-r from-[#F07AA7] to-[#7AA35E] rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="homeNextTaskText" class="text-xs text-slate-500">กิจกรรมถัดไป: -</p>
+            </div>
+
+            <!-- Home Today Schedule Preview -->
+            <div class="glass-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-800">ตารางของวันที่เลือก</h3>
+                <button type="button" data-goto="schedule" class="goto-btn text-xs font-semibold text-[#D95988] hover:underline">ดูทั้งหมด / แก้ไข →</button>
+              </div>
+              <div id="homeSchedulePreview" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Right Home Column: Today Note Snapshot + Active Reminders -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="glass-card rounded-3xl p-5 bg-[#FFFDF8]">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-sm font-bold text-slate-800">โน้ตวันนี้</h3>
+                <button type="button" data-goto="calendar" class="goto-btn text-xs font-semibold text-[#D95988] hover:underline">เขียน / แก้ไข →</button>
+              </div>
+              <div id="homeNotePreview" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line min-h-[72px]"></div>
+            </div>
+
+            <!-- Daily Mood & Horoscope Snapshot -->
+            <div class="glass-card rounded-3xl p-5 bg-gradient-to-br from-[#FFF9FC] to-[#F6F9FF]">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-sm font-bold text-slate-800">✨ เช็กอินอารมณ์ &amp; ดวงวันนี้</h3>
+                <button type="button" data-goto="horoscope" class="goto-btn text-xs font-semibold text-[#D95988] hover:underline">เปิดไพ่ดูดวง →</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-3" id="homeMoodPicker">
+                <button type="button" data-mood="🌸 สดใส" class="mood-btn px-2.5 py-1 rounded-full text-[11px] font-medium border bg-white border-pink-200 text-slate-700 hover:bg-pink-50 transition">🌸 สดใส</button>
+                <button type="button" data-mood="🍃 สงบ" class="mood-btn px-2.5 py-1 rounded-full text-[11px] font-medium border bg-white border-emerald-200 text-slate-700 hover:bg-emerald-50 transition">🍃 สงบ</button>
+                <button type="button" data-mood="🔥 มุ่งมั่น" class="mood-btn px-2.5 py-1 rounded-full text-[11px] font-medium border bg-white border-amber-200 text-slate-700 hover:bg-amber-50 transition">🔥 มุ่งมั่น</button>
+                <button type="button" data-mood="☁️ พักผ่อน" class="mood-btn px-2.5 py-1 rounded-full text-[11px] font-medium border bg-white border-sky-200 text-slate-700 hover:bg-sky-50 transition">☁️ พักผ่อน</button>
+              </div>
+              <p id="homeFortuneSnippet" class="text-xs text-slate-600 leading-relaxed bg-white/80 p-3 rounded-2xl border border-pink-100/70"></p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-800">แจ้งเตือนถัดไป</h3>
+                <button type="button" data-goto="reminders" class="goto-btn text-xs font-semibold text-[#4A7BB8] hover:underline">จัดการ →</button>
+              </div>
+              <div id="homeRemindersPreview" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: CALENDAR + FULL DAY WORKSPACE ==================== -->
+      <div id="view-calendar" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <!-- Monthly Calendar -->
+        <section class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 id="calendarMonthTitle" class="text-lg sm:text-xl font-bold text-slate-800">ธันวาคม 2026</h2>
+              <p class="text-xs text-slate-400 mt-0.5">คลิกวันที่ในปฏิทินเพื่อเขียนโน้ตและดูตารางวันนั้น</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="prevMonthBtn" type="button" class="w-8 h-8 rounded-xl border border-slate-200 hover:bg-pink-50 flex items-center justify-center text-slate-600 transition" aria-label="เดือนก่อนหน้า">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button id="nextMonthBtn" type="button" class="w-8 h-8 rounded-xl border border-slate-200 hover:bg-pink-50 flex items-center justify-center text-slate-600 transition" aria-label="เดือนถัดไป">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="calendarWeekdayHeader" class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400 mb-2"></div>
+
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#7AA35E]"></span> ตารางงาน</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F07AA7]"></span> โน้ตวันนี้</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#6B9BD2]"></span> แจ้งเตือน</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span> วันหยุด/เทศกาล</span>
+            </div>
+            <span id="monthStatsLabel" class="text-slate-400"></span>
+          </div>
+
+          <!-- Month Holidays & Festivals List -->
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <p class="text-xs font-bold text-slate-700 mb-2">วันหยุดและเทศกาลเดือนนี้</p>
+            <div id="monthHolidaysList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <!-- Right Column: Clean Writing-First Day Workspace (Smart Note Box + Daily Schedule + Reminders) -->
+        <div class="lg:col-span-7 space-y-4 sm:space-y-5">
+          <!-- Selected Day Header -->
+          <div class="glass-card rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-white via-[#FFF9FB] to-[#F7FBFF]">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-pink-50 text-[#D95988] border border-pink-100">รายละเอียดประจำวัน</span>
+                <span id="calDayHolidayBadge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"></span>
+              </div>
+              <h3 id="calSelectedDateHeading" class="text-lg sm:text-xl font-bold text-slate-800">วันอังคารที่ 8 ธ.ค. 2026</h3>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-emerald-50/80 text-[#5C8242] border border-emerald-100 text-xs font-medium">
+              สำเร็จ <span id="calDayProgressText">0/0</span>
+            </div>
+          </div>
+
+          <!-- Card 1: Clean Smart Writing Box ("เขียนบอกได้เลย แล้วจัดลงตารางและนัดหมายให้") -->
+          <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F07AA7]"></span>
+                <h4 class="text-base font-bold text-slate-800">เขียนบันทึก &amp; นัดหมายวันนี้</h4>
+              </div>
+              <span class="text-[11px] text-slate-400">พิมพ์บอกวัน/เวลา หรือปล่อยว่างเพื่อเลือกเอง</span>
+            </div>
+
+            <textarea
+              id="dailyNoteTextarea"
+              rows="4"
+              placeholder='พิมพ์เล่าได้เลย เช่น "ฉันจะไปกินไอติมที่บ้านเพื่อน 12:00" หรือพิมพ์แค่ "ฉันจะไปตลาด" แล้วกดบันทึก...'
+              class="w-full p-3.5 text-xs sm:text-sm leading-relaxed rounded-2xl bg-[#FFFDF8] border border-amber-100 focus:border-pink-300 outline-none resize-none transition"
+            ></textarea>
+            <div id="smartPreviewHint" class="hidden mt-2 text-[11px] text-[#D95988] font-medium px-1"></div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <button id="clearNoteBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition">ล้างข้อความ</button>
+              <div class="flex items-center gap-2">
+                <button id="saveNoteOnlyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+                  บันทึกเป็นโน้ตอย่างเดียว
+                </button>
+                <button id="saveNoteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#F07AA7] hover:bg-[#E26494] text-white text-xs font-semibold shadow-sm transition">
+                  ✨ จัดลงตาราง &amp; นัดหมาย
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 2 & 3: Daily Schedule + Appointment Reminders side by side -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Daily Schedule inside Calendar View -->
+            <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#7AA35E]"></span>
+                  <h4 class="text-base font-bold text-slate-800">ตารางประจำวัน</h4>
+                </div>
+                <button id="calToggleEditScheduleBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F07AA7] hover:bg-[#E26494] text-white shadow-sm transition">
+                  <span id="calEditScheduleBtnText">แก้ไขตาราง</span>
+                </button>
+              </div>
+
+              <div id="calAddScheduleForm" class="hidden mb-3 p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                <button type="button" id="calOpenScheduleTimePickerBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-pink-200 text-xs font-semibold text-[#D95988] hover:bg-pink-50 transition">
+                  🕒 <span id="calNewScheduleTimeDisplay">09:00</span> (เลือกเวลาเอง)
+                </button>
+                <div class="flex gap-1.5">
+                  <input id="calNewScheduleTitleInput" type="text" placeholder="เพิ่มงานใหม่..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-pink-300" />
+                  <button id="calSaveNewScheduleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#7AA35E] hover:bg-[#698F50] text-white text-xs font-medium shrink-0">เพิ่ม</button>
+                </div>
+              </div>
+
+              <div id="calScheduleList" class="space-y-2 flex-1"></div>
+
+              <button id="calQuickAddScheduleBtn" type="button" class="mt-3 w-full py-2 rounded-xl border border-dashed border-slate-300 hover:border-pink-300 hover:bg-pink-50/40 text-xs font-medium text-slate-500 hover:text-[#D95988] transition">
+                + เพิ่มตารางงาน
+              </button>
+            </section>
+
+            <!-- Appointment Reminders inside Calendar View -->
+            <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#6B9BD2]"></span>
+                  <h4 class="text-base font-bold text-slate-800">นัดหมาย &amp; แจ้งเตือนวันนี้</h4>
+                </div>
+                <button type="button" data-goto="reminders" class="goto-btn text-xs font-semibold text-[#4A7BB8] hover:underline">ทั้งหมด →</button>
+              </div>
+              <div id="calReminderList" class="space-y-2 flex-1"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: DAILY SCHEDULE (ตารางประจำวัน + เลือกเวลาเอง) ==================== -->
+      <div id="view-schedule" class="tab-view hidden glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-semibold text-[#5C8242]">ตารางกิจกรรมประจำวัน</span>
+            <h2 id="schedSelectedDateHeading" class="text-lg sm:text-xl font-bold text-slate-800">วันอังคารที่ 8 ธ.ค. 2026</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#5C8242] text-xs font-medium">สำเร็จ <span id="dayProgressText">0/0</span></span>
+            <button id="toggleEditScheduleBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#F07AA7] hover:bg-[#E26494] text-white shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span id="editScheduleBtnText">แก้ไขตาราง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add New Schedule Form -->
+        <div id="addScheduleForm" class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="openScheduleTimePickerBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-xs font-semibold text-[#D95988] hover:bg-pink-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="newScheduleTimeDisplay">09:00</span>
+              <span class="text-[11px] font-normal text-slate-400">(กดเพื่อเลือกเวลาเอง)</span>
+            </button>
+            <span class="text-xs text-slate-400">เพิ่มรายการใหม่ในวันนี้</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="newScheduleTitleInput" type="text" placeholder="เช่น ประชุมทีม, อ่านหนังสือ, นัดคุยงาน..." class="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-pink-300" />
+            <button id="saveNewScheduleBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#7AA35E] hover:bg-[#698F50] text-white text-xs sm:text-sm font-semibold transition shrink-0">
+              + เพิ่มตารางงาน
+            </button>
+          </div>
+        </div>
+
+        <div id="scheduleList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ==================== TAB 4: ALL DAILY NOTES (โน้ตประจำวัน) ==================== -->
+      <div id="view-notes" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <!-- Saved Notes List -->
+        <section class="lg:col-span-4 glass-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-800">รายการโน้ตทั้งหมด</h2>
+            <span id="notesCountBadge" class="text-xs text-slate-400">0 รายการ</span>
+          </div>
+          <div id="allNotesList" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- Note Editor Workspace -->
+        <section class="lg:col-span-8 glass-card rounded-3xl p-4 sm:p-6 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] font-semibold text-[#D95988]">โน้ตประจำวัน</span>
+              <h3 id="notesTabDateHeading" class="text-lg font-bold text-slate-800">วันอังคารที่ 8 ธ.ค. 2026</h3>
+            </div>
+            <div class="flex items-center gap-1.5" id="noteColorDots">
+              <button type="button" data-bg="#FFFDF8" class="note-bg-btn w-6 h-6 rounded-full bg-[#FFFDF8] border-2 border-pink-300" title="สีครีม"></button>
+              <button type="button" data-bg="#FFF5F8" class="note-bg-btn w-6 h-6 rounded-full bg-[#FFF5F8] border border-pink-200" title="สีชมพูอ่อน"></button>
+              <button type="button" data-bg="#F4F8FF" class="note-bg-btn w-6 h-6 rounded-full bg-[#F4F8FF] border border-sky-200" title="สีฟ้าอ่อน"></button>
+              <button type="button" data-bg="#F5FAF0" class="note-bg-btn w-6 h-6 rounded-full bg-[#F5FAF0] border border-emerald-200" title="สีเขียวอ่อน"></button>
+            </div>
+          </div>
+
+          <!-- Formatting Bar -->
+          <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/70 mb-3 text-xs">
+            <button type="button" data-insert="- " class="note-format-btn px-2.5 py-1 rounded-lg bg-white hover:bg-pink-50 border border-slate-200 font-medium">• หัวข้อย่อย</button>
+            <button type="button" data-insert="☐ " class="note-format-btn px-2.5 py-1 rounded-lg bg-white hover:bg-pink-50 border border-slate-200 font-medium">☐ เช็กลิสต์</button>
+            <button type="button" data-insert="นัดหมาย: " class="note-format-btn px-2.5 py-1 rounded-lg bg-white hover:bg-pink-50 border border-slate-200 font-medium">📌 นัดหมาย</button>
+            <button type="button" data-insert="สำคัญ: " class="note-format-btn px-2.5 py-1 rounded-lg bg-white hover:bg-pink-50 border border-slate-200 font-medium">⭐ สำคัญ</button>
+          </div>
+
+          <textarea
+            id="notesTabTextarea"
+            rows="9"
+            placeholder="เขียนบันทึกกิจวัตรหรือเรื่องราวของวันนี้ได้อิสระ..."
+            class="w-full p-4 text-sm leading-relaxed rounded-2xl bg-[#FFFDF8] border border-slate-200 focus:border-pink-300 outline-none resize-none transition"
+          ></textarea>
+
+          <div class="mt-3 flex justify-end gap-2">
+            <button id="notesTabSaveBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#F07AA7] hover:bg-[#E26494] text-white text-xs font-semibold shadow-sm transition">
+              บันทึกโน้ตนี้
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 5: NOTE REMINDERS (แจ้งเตือนโน้ต) ==================== -->
+      <div id="view-reminders" class="tab-view hidden glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">แจ้งเตือนโน้ต</h2>
+            <p class="text-xs text-slate-400">ตั้งวันและเลือกเวลาแจ้งเตือนล่วงหน้าได้เอง</p>
+          </div>
+          <button id="toggleAddReminderBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#6B9BD2] hover:bg-[#5888C0] text-white shadow-sm transition">
+            + เพิ่มการแจ้งเตือน
+          </button>
+        </div>
+
+        <!-- Add Reminder Form -->
+        <div id="addReminderForm" class="hidden p-4 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="newReminderTitleInput" type="text" placeholder="หัวข้อแจ้งเตือน เช่น เตรียมเอกสารประชุม..." class="sm:col-span-6 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-sky-300" />
+            <input id="newReminderDateInput" type="date" class="sm:col-span-3 px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-sky-300" />
+            <button type="button" id="openReminderTimePickerBtn" class="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-sky-200 text-xs font-semibold text-[#4A7BB8] hover:bg-sky-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="newReminderTimeDisplay">14:00</span> (เลือกเวลา)
+            </button>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="cancelNewReminderBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-100 transition">ยกเลิก</button>
+            <button id="saveNewReminderBtn" type="button" class="px-5 py-2 rounded-xl bg-[#6B9BD2] hover:bg-[#5888C0] text-white text-xs font-semibold transition">บันทึกแจ้งเตือน</button>
+          </div>
+        </div>
+
+        <div id="reminderList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Sound & Vibration Setting -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+            <span>🔔</span>
+            <span>รับแจ้งเตือนผ่านเสียงและการสั่น</span>
+          </div>
+          <button id="soundToggleBtn" type="button" class="w-11 h-6 p-0.5 rounded-full bg-[#7AA35E] toggle-track flex items-center cursor-pointer" aria-label="เปิดปิดเสียงแจ้งเตือน">
+            <span id="soundToggleThumb" class="w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb translate-x-5"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB: HOROSCOPE (ดูดวงประจำวัน) ==================== -->
+      <div id="view-horoscope" class="tab-view hidden space-y-4 sm:space-y-5">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-50 text-[#D95988] border border-pink-100 mb-1">✨ BuaNote Fortune</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-800">ดูดวงประจำวัน</h2>
+              <p id="horoscopeDateLabel" class="text-xs text-slate-400 mt-0.5">ทำนายดวงชะตา สีมงคล และเลขนำโชคประจำวัน</p>
+            </div>
+            <button id="saveHoroscopeToNoteBtn" type="button" class="px-4 py-2 rounded-full bg-[#F07AA7] hover:bg-[#E26494] text-white text-xs font-semibold shadow-sm transition">
+              + บันทึกคำทำนายลงโน้ตวันนี้
+            </button>
+          </div>
+
+          <!-- Select Day of Birth -->
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2">เลือกวันเกิดของคุณ:</p>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="birthDayGrid">
+              <button type="button" data-bday="อาทิตย์" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">อาทิตย์</button>
+              <button type="button" data-bday="จันทร์" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">จันทร์</button>
+              <button type="button" data-bday="อังคาร" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">อังคาร</button>
+              <button type="button" data-bday="พุธ" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">พุธ</button>
+              <button type="button" data-bday="พฤหัสบดี" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">พฤหัสฯ</button>
+              <button type="button" data-bday="ศุกร์" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">ศุกร์</button>
+              <button type="button" data-bday="เสาร์" class="bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border transition">เสาร์</button>
+            </div>
+          </div>
+
+          <!-- Horoscope Result Cards -->
+          <div id="horoscopeResultBox" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-[#FCEAF1]/70 border border-pink-100 space-y-1.5">
+              <p class="text-xs font-bold text-[#D95988]">💼 การงาน &amp; การเรียน</p>
+              <p id="horoWorkText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#EEF6E7]/80 border border-emerald-100 space-y-1.5">
+              <p class="text-xs font-bold text-[#5C8242]">💰 การเงิน &amp; โชคลาภ</p>
+              <p id="horoMoneyText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#EAF3FC]/80 border border-sky-100 space-y-1.5">
+              <p class="text-xs font-bold text-[#4A7BB8]">💖 ความรัก &amp; ความสัมพันธ์</p>
+              <p id="horoLoveText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Lucky Color & Number Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-[#FFFDF8] via-[#FFF5F8] to-[#F4F8FF] border border-pink-100">
+            <div class="flex items-center gap-3">
+              <span id="horoColorDot" class="w-8 h-8 rounded-full border-2 border-white shadow-sm"></span>
+              <div>
+                <p class="text-[11px] text-slate-400">สีมงคลเสริมดวงวันนี้</p>
+                <p id="horoLuckyColor" class="text-sm font-bold text-slate-800">-</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-slate-400">เลขนำโชคประจำวัน</p>
+              <p id="horoLuckyNumber" class="text-base font-bold text-[#D95988] tracking-widest">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 6: SETTINGS (ตั้งค่า) ==================== -->
+      <div id="view-settings" class="tab-view hidden space-y-4 sm:space-y-5">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-6">
+          <div class="pb-3 border-b border-slate-100">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">ตั้งค่าระบบ BuaNote</h2>
+            <p class="text-xs text-slate-400 mt-0.5">ปรับแต่งธีมสี การแจ้งเตือนล่วงหน้า และรูปแบบปฏิทินตามสไตล์ของคุณ</p>
+          </div>
+
+          <!-- 4 Theme Selector -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">เปลี่ยนสีธีม (เลือกได้ 4 ธีม)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="themeGrid">
+              <button type="button" data-theme-choice="pink" class="theme-choice-btn p-3.5 rounded-2xl border-2 text-left transition bg-[#FFF5F8]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#F07AA7]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#6B9BD2]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#7AA35E]"></span>
+                </div>
+                <p class="text-xs font-bold text-slate-800">บัวชมพู</p>
+                <p class="text-[10px] text-slate-500">พาสเทลสดใส</p>
+              </button>
+
+              <button type="button" data-theme-choice="blue" class="theme-choice-btn p-3.5 rounded-2xl border text-left transition bg-[#EFF6FF]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#6B9BD2]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#93C5FD]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#A5B4FC]"></span>
+                </div>
+                <p class="text-xs font-bold text-slate-800">ฟ้าละมุน</p>
+                <p class="text-[10px] text-slate-500">โปร่งสบายตา</p>
+              </button>
+
+              <button type="button" data-theme-choice="green" class="theme-choice-btn p-3.5 rounded-2xl border text-left transition bg-[#F1F8EC]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#7AA35E]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#A7C98E]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#FDE68A]"></span>
+                </div>
+                <p class="text-xs font-bold text-slate-800">เขียวมัทฉะ</p>
+                <p class="text-[10px] text-slate-500">ผ่อนคลายธรรมชาติ</p>
+              </button>
+
+              <button type="button" data-theme-choice="dark" class="theme-choice-btn p-3.5 rounded-2xl border text-left transition bg-[#1E2230]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#EC7FA9]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#818CF8]"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#334155]"></span>
+                </div>
+                <p class="text-xs font-bold text-white">โหมดมืดสบายตา</p>
+                <p class="text-[10px] text-slate-300">ถนอมสายตาตอนกลางคืน</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recommended Notification & Calendar Settings -->
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800">การแจ้งเตือนและปฏิทิน</h3>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">แจ้งเตือนวันหยุด/เทศกาลล่วงหน้า 1 วัน</p>
+                <p class="text-[11px] text-slate-400">แจ้งเตือนเฉพาะวันหยุดหรือเทศกาลที่ตรงกับวันธรรมดา (จันทร์–ศุกร์)</p>
+              </div>
+              <button id="settingHolidayAlertBtn" type="button" class="w-11 h-6 p-0.5 rounded-full toggle-track flex items-center cursor-pointer shrink-0">
+                <span id="settingHolidayAlertThumb" class="w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">รับแจ้งเตือนผ่านเสียงและการสั่น</p>
+                <p class="text-[11px] text-slate-400">เปิดเสียงเตือนเมื่อถึงเวลาที่กำหนด</p>
+              </div>
+              <button id="settingSoundBtn" type="button" class="w-11 h-6 p-0.5 rounded-full toggle-track flex items-center cursor-pointer shrink-0">
+                <span id="settingSoundThumb" class="w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">วันเริ่มต้นสัปดาห์ในปฏิทิน</p>
+                <p class="text-[11px] text-slate-400">เลือกให้ปฏิทินเริ่มที่วันอาทิตย์หรือวันจันทร์</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" data-weekstart="0" class="weekstart-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">อาทิตย์</button>
+                <button type="button" data-weekstart="1" class="weekstart-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">จันทร์</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">ขนาดตัวอักษร</p>
+                <p class="text-[11px] text-slate-400">ปรับขนาดให้อ่านง่ายขึ้นบนมือถือและ PC</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" data-fontsize="normal" class="fontsize-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">ปกติ</button>
+                <button type="button" data-fontsize="large" class="fontsize-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition">ใหญ่ขึ้น</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Storage & Database Adapter Status (Ready for Antigravity Cloud DB) -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-[#5C8242]">ฐานข้อมูลจัดเก็บ: LocalStorage (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+                <p class="text-[11px] text-slate-500">โครงสร้างโค้ดแยกส่วน BuaDataStore ไว้แล้ว พร้อมเชื่อมต่อ Firebase / Supabase ใน Antigravity</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white text-[10px] font-semibold text-[#5C8242] border border-emerald-200">Connected</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button id="exportDataBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#4A7BB8] text-xs font-semibold border border-sky-200 transition">
+                  ส่งออกข้อมูล (.json)
+                </button>
+                <label class="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200 transition cursor-pointer">
+                  นำเข้าข้อมูล (.json)
+                  <input id="importDataInput" type="file" accept="application/json" class="hidden" />
+                </label>
+              </div>
+              <button id="resetDataBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold border border-rose-200 transition">
+                รีเซ็ตข้อมูลเริ่มต้น
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-card rounded-2xl px-1.5 py-1.5 flex items-center justify-around shadow-lg border border-slate-200/90" aria-label="เมนูมือถือ">
+    <button type="button" data-tab="home" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="text-[10px] font-medium">หน้าหลัก</span>
+    </button>
+    <button type="button" data-tab="calendar" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      <span class="text-[10px] font-medium">ปฏิทิน</span>
+    </button>
+    <button type="button" data-tab="schedule" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="text-[10px] font-medium">ตาราง</span>
+    </button>
+    <button type="button" data-tab="notes" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="text-[10px] font-medium">โน้ต</span>
+    </button>
+    <button type="button" data-tab="reminders" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="text-[10px] font-medium">แจ้งเตือน</span>
+    </button>
+    <button type="button" data-tab="horoscope" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
+      <span class="text-[10px] font-medium">ดูดวง</span>
+    </button>
+    <button type="button" data-tab="settings" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="text-[10px] font-medium">ตั้งค่า</span>
+    </button>
+  </nav>
+
+  <!-- Smart Missing Date/Time Modal (Popup when user didn't specify date or time) -->
+  <div id="missingDateTimeModal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-pink-100 animate-toast space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h4 class="text-base font-bold text-slate-800">ระบุวันและเวลา</h4>
+          <p id="missingModalSubtitle" class="text-[11px] text-slate-400 mt-0.5">ยังไม่ได้ระบุวันหรือเวลา เลือกด้านล่างได้เลยครับ</p>
+        </div>
+        <button id="closeMissingModalBtn" type="button" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-pink-50/60 border border-pink-100">
+        <p class="text-[11px] text-[#D95988] font-semibold mb-0.5">กิจกรรมที่จะบันทึก:</p>
+        <p id="missingModalTitle" class="text-sm font-bold text-slate-800"></p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700 block">เลือกวันที่:</label>
+        <div class="flex gap-1.5 mb-1.5">
+          <button type="button" data-qdate="today" class="quick-date-pill flex-1 py-1.5 rounded-xl text-xs font-medium bg-pink-50 text-[#D95988] border border-pink-200 hover:bg-pink-100 transition">วันนี้</button>
+          <button type="button" data-qdate="tomorrow" class="quick-date-pill flex-1 py-1.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 hover:bg-pink-50 transition">พรุ่งนี้</button>
+          <button type="button" data-qdate="selected" class="quick-date-pill flex-1 py-1.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 hover:bg-pink-50 transition">วันที่เลือกอยู่</button>
+        </div>
+        <input id="missingDateInput" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-pink-300" />
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-700">เลือกเวลา (เลื่อนเลือก หรือพิมพ์เอง):</label>
+          <input id="missingTimeDirectInput" type="time" class="px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-pink-300" />
+        </div>
+        <div class="flex items-center justify-center gap-3 py-2.5 bg-slate-50/90 rounded-2xl border border-slate-100">
+          <div class="flex flex-col items-center">
+            <button type="button" id="mHourUpBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▲</button>
+            <select id="mPickerHourSelect" class="text-xl font-bold text-slate-800 bg-transparent text-center outline-none cursor-pointer appearance-none px-2"></select>
+            <button type="button" id="mHourDownBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▼</button>
+            <span class="text-[10px] text-slate-400">ชั่วโมง</span>
+          </div>
+          <span class="text-xl font-bold text-slate-400 pb-4">:</span>
+          <div class="flex flex-col items-center">
+            <button type="button" id="mMinUpBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▲</button>
+            <select id="mPickerMinSelect" class="text-xl font-bold text-slate-800 bg-transparent text-center outline-none cursor-pointer appearance-none px-2"></select>
+            <button type="button" id="mMinDownBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▼</button>
+            <span class="text-[10px] text-slate-400">นาที</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="cancelMissingModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">ยกเลิก</button>
+        <button id="confirmMissingModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#F07AA7] hover:bg-[#E26494] text-white text-xs font-semibold shadow-sm transition">✓ จัดลงปฏิทิน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Time Picker Modal ("เลือกเวลาเอง") -->
+  <div id="timePickerModal" class="hidden fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl border border-pink-100 animate-toast">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="text-base font-bold text-slate-800">เลือกเวลาเอง</h4>
+        <button id="closeTimePickerBtn" type="button" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 py-3 bg-slate-50/80 rounded-2xl border border-slate-100 mb-3">
+        <div class="flex flex-col items-center">
+          <button type="button" id="hourUpBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▲</button>
+          <select id="pickerHourSelect" class="text-2xl font-bold text-slate-800 bg-transparent text-center outline-none cursor-pointer appearance-none px-2 py-1"></select>
+          <button type="button" id="hourDownBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▼</button>
+          <span class="text-[10px] text-slate-400">ชั่วโมง</span>
+        </div>
+        <span class="text-2xl font-bold text-slate-400 pb-4">:</span>
+        <div class="flex flex-col items-center">
+          <button type="button" id="minUpBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▲</button>
+          <select id="pickerMinSelect" class="text-2xl font-bold text-slate-800 bg-transparent text-center outline-none cursor-pointer appearance-none px-2 py-1"></select>
+          <button type="button" id="minDownBtn" class="p-1 text-slate-400 hover:text-[#E86A98]">▼</button>
+          <span class="text-[10px] text-slate-400">นาที</span>
+        </div>
+      </div>
+
+      <!-- Pre-reminder Options -->
+      <div class="mb-3 p-2.5 rounded-xl bg-pink-50/50 border border-pink-100">
+        <p class="text-[11px] font-semibold text-slate-600 mb-1.5">เตือนล่วงหน้า:</p>
+        <div class="flex gap-1.5" id="preAlertButtons">
+          <button type="button" data-pre="15 นาที" class="pre-alert-btn flex-1 py-1 rounded-lg text-[11px] bg-white border border-pink-200 text-[#D95988] font-medium">15 นาที</button>
+          <button type="button" data-pre="30 นาที" class="pre-alert-btn flex-1 py-1 rounded-lg text-[11px] bg-white border border-slate-200 text-slate-500">30 นาที</button>
+          <button type="button" data-pre="1 ชั่วโมง" class="pre-alert-btn flex-1 py-1 rounded-lg text-[11px] bg-white border border-slate-200 text-slate-500">1 ชม.</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 justify-center mb-4">
+        <button type="button" data-preset="08:30" class="preset-time-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-pink-50 hover:text-[#D95988] transition">08:30</button>
+        <button type="button" data-preset="09:00" class="preset-time-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-pink-50 hover:text-[#D95988] transition">09:00</button>
+        <button type="button" data-preset="14:00" class="preset-time-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-pink-50 hover:text-[#D95988] transition">14:00</button>
+        <button type="button" data-preset="17:30" class="preset-time-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 hover:bg-pink-50 hover:text-[#D95988] transition">17:30</button>
+      </div>
+
+      <button id="confirmTimePickerBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#F07AA7] hover:bg-[#E26494] text-white text-sm font-semibold shadow-sm transition">
+        บันทึกเวลา
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'buanote_app_data_v3';
+      const THAI_MONTHS = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+      const THAI_MONTHS_SHORT = [
+        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+      ];
+      const THAI_DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+      // Official Thai Public Holidays & Festivals (2026 / พ.ศ. 2569 & 2027 / พ.ศ. 2570)
+      const THAI_HOLIDAYS = {
+        // 2026 (2569)
+        '2026-01-01': { name: 'วันขึ้นปีใหม่', type: 'วันหยุด' },
+        '2026-01-02': { name: 'วันหยุดราชการกรณีพิเศษ', type: 'วันหยุด' },
+        '2026-01-16': { name: 'วันครู', type: 'วันสำคัญ' },
+        '2026-03-03': { name: 'วันมาฆบูชา', type: 'วันหยุด' },
+        '2026-04-06': { name: 'วันจักรี', type: 'วันหยุด' },
+        '2026-04-13': { name: 'วันสงกรานต์ / วันผู้สูงอายุ', type: 'เทศกาล' },
+        '2026-04-14': { name: 'วันสงกรานต์ / วันครอบครัว', type: 'เทศกาล' },
+        '2026-04-15': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '2026-05-01': { name: 'วันแรงงานแห่งชาติ', type: 'วันหยุด' },
+        '2026-05-04': { name: 'วันฉัตรมงคล', type: 'วันหยุด' },
+        '2026-05-13': { name: 'วันพืชมงคล', type: 'วันหยุด' },
+        '2026-05-31': { name: 'วันวิสาขบูชา', type: 'วันหยุด' },
+        '2026-06-01': { name: 'ชดเชยวันวิสาขบูชา', type: 'วันหยุด' },
+        '2026-06-03': { name: 'วันเฉลิมฯ พระบรมราชินี', type: 'วันหยุด' },
+        '2026-06-26': { name: 'วันสุนทรภู่', type: 'วันสำคัญ' },
+        '2026-07-28': { name: 'วันเฉลิมฯ พระบาทสมเด็จพระเจ้าอยู่หัว', type: 'วันหยุด' },
+        '2026-07-29': { name: 'วันอาสาฬหบูชา / วันภาษาไทย', type: 'วันหยุด' },
+        '2026-07-30': { name: 'วันเข้าพรรษา', type: 'วันหยุด' },
+        '2026-08-12': { name: 'วันแม่แห่งชาติ', type: 'วันหยุด' },
+        '2026-08-18': { name: 'วันวิทยาศาสตร์แห่งชาติ', type: 'วันสำคัญ' },
+        '2026-09-25': { name: 'วันไหว้พระจันทร์', type: 'เทศกาล' },
+        '2026-10-13': { name: 'วันนวมินทรมหาราช', type: 'วันหยุด' },
+        '2026-10-18': { name: 'เทศกาลกินเจ', type: 'เทศกาล' },
+        '2026-10-23': { name: 'วันปิยมหาราช', type: 'วันหยุด' },
+        '2026-11-24': { name: 'วันลอยกระทง', type: 'เทศกาล' },
+        '2026-12-05': { name: 'วันชาติ และวันพ่อแห่งชาติ', type: 'วันหยุด' },
+        '2026-12-07': { name: 'ชดเชยวันพ่อแห่งชาติ', type: 'วันหยุด' },
+        '2026-12-10': { name: 'วันรัฐธรรมนูญ', type: 'วันหยุด' },
+        '2026-12-16': { name: 'วันหยุดราชการกรณีพิเศษ', type: 'วันหยุด' },
+        '2026-12-25': { name: 'วันคริสต์มาส', type: 'เทศกาล' },
+        '2026-12-31': { name: 'วันสิ้นปี', type: 'เทศกาล' },
+        // 2027 (2570)
+        '2027-01-01': { name: 'วันขึ้นปีใหม่', type: 'วันหยุด' },
+        '2027-02-21': { name: 'วันมาฆบูชา', type: 'วันหยุด' },
+        '2027-02-22': { name: 'ชดเชยวันมาฆบูชา', type: 'วันหยุด' },
+        '2027-04-06': { name: 'วันจักรี', type: 'วันหยุด' },
+        '2027-04-13': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '2027-04-14': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '2027-04-15': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '2027-05-01': { name: 'วันแรงงานแห่งชาติ', type: 'วันหยุด' },
+        '2027-05-03': { name: 'ชดเชยวันแรงงานแห่งชาติ', type: 'วันหยุด' },
+        '2027-05-04': { name: 'วันฉัตรมงคล', type: 'วันหยุด' },
+        '2027-05-20': { name: 'วันวิสาขบูชา', type: 'วันหยุด' },
+        '2027-06-03': { name: 'วันเฉลิมฯ พระบรมราชินี', type: 'วันหยุด' },
+        '2027-07-18': { name: 'วันอาสาฬหบูชา', type: 'วันหยุด' },
+        '2027-07-19': { name: 'วันเข้าพรรษา', type: 'วันหยุด' },
+        '2027-07-28': { name: 'วันเฉลิมฯ พระบาทสมเด็จพระเจ้าอยู่หัว', type: 'วันหยุด' },
+        '2027-08-12': { name: 'วันแม่แห่งชาติ', type: 'วันหยุด' },
+        '2027-10-13': { name: 'วันนวมินทรมหาราช', type: 'วันหยุด' },
+        '2027-10-23': { name: 'วันปิยมหาราช', type: 'วันหยุด' },
+        '2027-10-25': { name: 'ชดเชยวันปิยมหาราช', type: 'วันหยุด' },
+        '2027-12-05': { name: 'วันชาติ และวันพ่อแห่งชาติ', type: 'วันหยุด' },
+        '2027-12-06': { name: 'ชดเชยวันพ่อแห่งชาติ', type: 'วันหยุด' },
+        '2027-12-10': { name: 'วันรัฐธรรมนูญ', type: 'วันหยุด' },
+        '2027-12-25': { name: 'วันคริสต์มาส', type: 'เทศกาล' },
+        '2027-12-31': { name: 'วันสิ้นปี', type: 'เทศกาล' }
+      };
+
+      const FIXED_ANNUAL_HOLIDAYS = {
+        '01-01': { name: 'วันขึ้นปีใหม่', type: 'วันหยุด' },
+        '04-06': { name: 'วันจักรี', type: 'วันหยุด' },
+        '04-13': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '04-14': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '04-15': { name: 'วันสงกรานต์', type: 'เทศกาล' },
+        '05-01': { name: 'วันแรงงานแห่งชาติ', type: 'วันหยุด' },
+        '05-04': { name: 'วันฉัตรมงคล', type: 'วันหยุด' },
+        '06-03': { name: 'วันเฉลิมฯ พระบรมราชินี', type: 'วันหยุด' },
+        '07-28': { name: 'วันเฉลิมฯ พระบาทสมเด็จพระเจ้าอยู่หัว', type: 'วันหยุด' },
+        '08-12': { name: 'วันแม่แห่งชาติ', type: 'วันหยุด' },
+        '10-13': { name: 'วันนวมินทรมหาราช', type: 'วันหยุด' },
+        '10-23': { name: 'วันปิยมหาราช', type: 'วันหยุด' },
+        '12-05': { name: 'วันชาติ และวันพ่อแห่งชาติ', type: 'วันหยุด' },
+        '12-10': { name: 'วันรัฐธรรมนูญ', type: 'วันหยุด' },
+        '12-25': { name: 'วันคริสต์มาส', type: 'เทศกาล' },
+        '12-31': { name: 'วันสิ้นปี', type: 'เทศกาล' }
+      };
+
+      function getHoliday(dateKey) {
+        if (THAI_HOLIDAYS[dateKey]) return THAI_HOLIDAYS[dateKey];
+        const y = parseInt(dateKey.slice(0, 4), 10);
+        if (y !== 2026 && y !== 2027) {
+          return FIXED_ANNUAL_HOLIDAYS[dateKey.slice(5)] || null;
+        }
+        return null;
+      }
+
+      const _today = new Date();
+      const _todayKey = `${_today.getFullYear()}-${String(_today.getMonth() + 1).padStart(2, '0')}-${String(_today.getDate()).padStart(2, '0')}`;
+
+      const DEFAULT_STATE = {
+        activeTab: 'home',
+        viewYear: _today.getFullYear(),
+        viewMonth: _today.getMonth(),
+        selectedDate: _todayKey,
+        editScheduleMode: false,
+        soundEnabled: true,
+        holidayAlertEnabled: true,
+        theme: 'pink',
+        weekStart: 0,
+        fontSize: 'normal',
+        readNotifSignature: '',
+        dismissedHolidayBannerKey: '',
+        birthDay: 'อังคาร',
+        moods: {},
+        noteBgColor: '#FFFDF8',
+        schedules: {},
+        notes: {},
+        reminders: []
+      };
+
+      /* BuaDataStore: Adapter จัดการฐานข้อมูล (เปลี่ยนเป็น Firebase / Supabase / API ใน Antigravity ได้ทันที) */
+      const BuaDataStore = {
+        load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+          } catch (e) { /* safe fallback */ }
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        },
+        save(data) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          } catch (e) { /* ignore storage errors */ }
+        }
+      };
+
+      function loadState() { return BuaDataStore.load(); }
+      function saveState() { BuaDataStore.save(state); }
+
+      let state = loadState();
+      let activeTimeTarget = null;
+      let selectedNoteTag = 'นัดหมาย';
+      let selectedPreAlert = '15 นาที';
+
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `animate-toast px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg ${
+          type === 'error' ? 'bg-rose-500 text-white' : 'bg-slate-800/90 text-white'
+        }`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 2400);
+      }
+
+      function formatDateKey(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function formatThaiDateHeading(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return `วัน${THAI_DAYS_FULL[dt.getDay()]}ที่ ${d} ${THAI_MONTHS_SHORT[m - 1]} ${y}`;
+      }
+
+      function formatShortThaiDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return `${d} ${THAI_MONTHS_SHORT[m - 1]}`;
+      }
+
+      // Switch Tabs
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+
+        document.querySelectorAll('.tab-view').forEach(el => {
+          el.classList.toggle('hidden', el.id !== `view-${tabName}`);
+        });
+
+        document.querySelectorAll('.sidebar-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold bg-gradient-to-r from-[#F07AA7] to-[#F493B8] text-white soft-pink-shadow transition'
+            : 'sidebar-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-600 hover:bg-pink-50/70 hover:text-[#D95988] transition';
+        });
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[#D95988] bg-pink-50/80'
+            : 'mobile-tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 hover:text-slate-800';
+        });
+
+        renderAll();
+      }
+
+      // Render Home Dashboard
+      function renderHome() {
+        const tasks = (state.schedules[state.selectedDate] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
+        const doneCount = tasks.filter(t => t.done).length;
+        const pct = tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0;
+        const noteObj = state.notes[state.selectedDate];
+
+        document.getElementById('homeGreetingTitle').textContent = `สวัสดี, ${formatThaiDateHeading(state.selectedDate)}`;
+        document.getElementById('homeGreetingSubtitle').textContent =
+          `มี ${tasks.length} กิจกรรมในตาราง${noteObj && noteObj.text ? ' และบันทึกโน้ตวันนี้ไว้แล้ว' : ' (ยังไม่ได้เขียนโน้ตวันนี้)'}`;
+        document.getElementById('sidebarSelectedDate').textContent = formatThaiDateHeading(state.selectedDate);
+
+        document.getElementById('homeProgressPercent').textContent = `${pct}%`;
+        document.getElementById('homeProgressBar').style.width = `${pct}%`;
+
+        const nextTask = tasks.find(t => !t.done);
+        document.getElementById('homeNextTaskText').textContent = nextTask
+          ? `กิจกรรมถัดไป: ${nextTask.time} น. — ${nextTask.title}`
+          : (tasks.length > 0 ? '🎉 ทำครบทุกกิจกรรมของวันนี้แล้ว!' : 'ยังไม่มีรายการในตารางวันนี้');
+
+        // Schedule Preview
+        const schedPrev = document.getElementById('homeSchedulePreview');
+        schedPrev.innerHTML = '';
+        if (tasks.length === 0) {
+          schedPrev.innerHTML = '<p class="text-xs text-slate-400 py-3">ยังไม่มีตารางงานในวันนี้</p>';
+        } else {
+          tasks.slice(0, 4).forEach(t => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50/80 border border-slate-100';
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = t.done;
+            chk.className = 'w-4 h-4 rounded accent-[#7AA35E] cursor-pointer';
+            chk.addEventListener('change', () => {
+              t.done = chk.checked;
+              saveState();
+              renderAll();
+            });
+            const badge = document.createElement('span');
+            badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-50 text-[#5C8242] text-[11px] font-semibold';
+            badge.textContent = t.time;
+            const title = document.createElement('span');
+            title.className = `text-xs sm:text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-700'}`;
+            title.textContent = t.title;
+            row.appendChild(chk);
+            row.appendChild(badge);
+            row.appendChild(title);
+            schedPrev.appendChild(row);
+          });
+        }
+
+        // Note Preview
+        const notePrev = document.getElementById('homeNotePreview');
+        notePrev.textContent = noteObj && noteObj.text
+          ? noteObj.text
+          : 'ยังไม่มีโน้ตสำหรับวันนี้ คลิก "เขียน / แก้ไข" เพื่อเพิ่มบันทึกนัดหมายได้เลย';
+
+        // Mood & Fortune Snippet on Home
+        const currentMood = (state.moods && state.moods[state.selectedDate]) || '';
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+          const isMatch = btn.dataset.mood === currentMood;
+          btn.classList.toggle('ring-2', isMatch);
+          btn.classList.toggle('ring-pink-300', isMatch);
+        });
+        const hData = computeDailyHoroscope(state.selectedDate, state.birthDay || 'อังคาร');
+        const snippetEl = document.getElementById('homeFortuneSnippet');
+        if (snippetEl) {
+          snippetEl.textContent = `🔮 ดวงวัน${state.birthDay || 'อังคาร'} (${formatShortThaiDate(state.selectedDate)}): ${hData.work} • สีมงคล: ${hData.colorName}`;
+        }
+
+        // Reminders Preview
+        const remPrev = document.getElementById('homeRemindersPreview');
+        remPrev.innerHTML = '';
+        const activeRems = state.reminders.filter(r => r.active).slice(0, 3);
+        if (activeRems.length === 0) {
+          remPrev.innerHTML = '<p class="text-xs text-slate-400 py-2">ไม่มีแจ้งเตือนที่เปิดใช้งาน</p>';
+        } else {
+          activeRems.forEach(r => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-sky-50/60 border border-sky-100 text-xs';
+            item.innerHTML = `<span class="font-medium text-slate-700 truncate pr-2">🔔 ${r.title}</span><span class="text-[#4A7BB8] font-semibold shrink-0">${formatShortThaiDate(r.date)} ${r.time}</span>`;
+            remPrev.appendChild(item);
+          });
+        }
+      }
+
+      function getTomorrowKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + 1);
+        return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      }
+
+      function isWeekday(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const day = new Date(y, m - 1, d).getDay();
+        return day >= 1 && day <= 5; // Mon-Fri only (not Sat/Sun)
+      }
+
+      function getUpcomingWeekdayHolidayAlerts() {
+        if (!state.holidayAlertEnabled) return [];
+        const alerts = [];
+        // Check 1 day ahead from real today AND 1 day ahead from selectedDate
+        const now = new Date();
+        const realTodayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        const checkBases = [realTodayKey];
+        if (state.selectedDate && state.selectedDate !== realTodayKey) {
+          checkBases.push(state.selectedDate);
+        }
+        const seen = new Set();
+        checkBases.forEach(baseKey => {
+          const tmrKey = getTomorrowKey(baseKey);
+          const h = getHoliday(tmrKey);
+          if (h && isWeekday(tmrKey) && !seen.has(tmrKey)) {
+            seen.add(tmrKey);
+            alerts.push({
+              id: 'hol_' + tmrKey,
+              date: tmrKey,
+              baseKey,
+              name: h.name,
+              type: h.type
+            });
+          }
+        });
+        return alerts;
+      }
+
+      function applyThemeAndPrefs() {
+        document.body.setAttribute('data-theme', state.theme || 'pink');
+        document.documentElement.style.fontSize = state.fontSize === 'large' ? '17px' : '16px';
+      }
+
+      function renderSettings() {
+        applyThemeAndPrefs();
+
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          const active = btn.dataset.themeChoice === (state.theme || 'pink');
+          btn.style.outline = active ? '2.5px solid var(--theme-accent)' : 'none';
+        });
+
+        const hBtn = document.getElementById('settingHolidayAlertBtn');
+        const hThumb = document.getElementById('settingHolidayAlertThumb');
+        if (hBtn && hThumb) {
+          hBtn.className = `w-11 h-6 p-0.5 rounded-full toggle-track flex items-center cursor-pointer shrink-0 ${state.holidayAlertEnabled ? 'bg-[#7AA35E]' : 'bg-slate-300'}`;
+          hThumb.className = `w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb ${state.holidayAlertEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+        }
+
+        const sBtn = document.getElementById('settingSoundBtn');
+        const sThumb = document.getElementById('settingSoundThumb');
+        if (sBtn && sThumb) {
+          sBtn.className = `w-11 h-6 p-0.5 rounded-full toggle-track flex items-center cursor-pointer shrink-0 ${state.soundEnabled ? 'bg-[#7AA35E]' : 'bg-slate-300'}`;
+          sThumb.className = `w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb ${state.soundEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+        }
+
+        document.querySelectorAll('.weekstart-btn').forEach(btn => {
+          const active = Number(btn.dataset.weekstart) === Number(state.weekStart || 0);
+          btn.className = active
+            ? 'weekstart-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-pink-50 text-[#D95988] border-pink-200'
+            : 'weekstart-btn px-3 py-1.5 rounded-xl text-xs font-medium border bg-white text-slate-600 border-slate-200';
+        });
+
+        document.querySelectorAll('.fontsize-btn').forEach(btn => {
+          const active = btn.dataset.fontsize === (state.fontSize || 'normal');
+          btn.className = active
+            ? 'fontsize-btn px-3 py-1.5 rounded-xl text-xs font-semibold border bg-pink-50 text-[#D95988] border-pink-200'
+            : 'fontsize-btn px-3 py-1.5 rounded-xl text-xs font-medium border bg-white text-slate-600 border-slate-200';
+        });
+      }
+
+      // Render Calendar
+      function renderCalendar() {
+        const grid = document.getElementById('calendarGrid');
+        const title = document.getElementById('calendarMonthTitle');
+        const stats = document.getElementById('monthStatsLabel');
+        const y = state.viewYear;
+        const m = state.viewMonth;
+
+        title.textContent = `${THAI_MONTHS[m]} ${y} (พ.ศ. ${y + 543})`;
+        grid.innerHTML = '';
+
+        const wkHdr = document.getElementById('calendarWeekdayHeader');
+        if (wkHdr) {
+          const labels = Number(state.weekStart) === 1
+            ? ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
+            : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+          wkHdr.innerHTML = labels.map(l => {
+            const cls = l === 'อา' ? 'py-1 text-rose-400' : l === 'ส' ? 'py-1 text-sky-500' : 'py-1';
+            return `<div class="${cls}">${l}</div>`;
+          }).join('');
+        }
+
+        const rawFirst = new Date(y, m, 1).getDay();
+        const firstDay = Number(state.weekStart) === 1 ? (rawFirst === 0 ? 6 : rawFirst - 1) : rawFirst;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const prevMonthDays = new Date(y, m, 0).getDate();
+        let totalTasks = 0;
+
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const cell = document.createElement('div');
+          cell.className = 'h-11 sm:h-12 flex items-center justify-center text-xs text-slate-300 select-none';
+          cell.textContent = prevMonthDays - i;
+          grid.appendChild(cell);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateKey = formatDateKey(y, m, d);
+          const isSelected = state.selectedDate === dateKey;
+          const tasks = state.schedules[dateKey] || [];
+          const hasNote = Boolean(state.notes[dateKey] && state.notes[dateKey].text.trim());
+          const hasRem = state.reminders.some(r => r.date === dateKey && r.active);
+          const holiday = getHoliday(dateKey);
+          if (tasks.length > 0) totalTasks += tasks.length;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (holiday) btn.title = `${holiday.name} (${holiday.type})`;
+          btn.className = `h-11 sm:h-12 rounded-2xl flex flex-col items-center justify-center transition cursor-pointer ${
+            isSelected
+              ? 'bg-[#F07AA7] text-white font-bold soft-pink-shadow'
+              : holiday
+                ? 'bg-amber-50/70 hover:bg-amber-100/70 text-amber-800 font-semibold'
+                : 'hover:bg-pink-50/80 text-slate-700 font-medium'
+          }`;
+
+          const num = document.createElement('span');
+          num.className = 'text-xs sm:text-sm leading-none';
+          num.textContent = d;
+          btn.appendChild(num);
+
+          if (tasks.length > 0 || hasNote || hasRem || holiday) {
+            const dots = document.createElement('div');
+            dots.className = 'flex items-center gap-0.5 mt-1';
+            if (tasks.length > 0) {
+              const d1 = document.createElement('span');
+              d1.className = `w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-[#7AA35E]'}`;
+              dots.appendChild(d1);
+            }
+            if (hasNote) {
+              const d2 = document.createElement('span');
+              d2.className = `w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-pink-100' : 'bg-[#F07AA7]'}`;
+              dots.appendChild(d2);
+            }
+            if (hasRem) {
+              const d3 = document.createElement('span');
+              d3.className = `w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-sky-100' : 'bg-[#6B9BD2]'}`;
+              dots.appendChild(d3);
+            }
+            if (holiday) {
+              const d4 = document.createElement('span');
+              d4.className = `w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-[#F59E0B]'}`;
+              dots.appendChild(d4);
+            }
+            btn.appendChild(dots);
+          }
+
+          btn.addEventListener('click', () => {
+            state.selectedDate = dateKey;
+            saveState();
+            renderAll();
+          });
+
+          grid.appendChild(btn);
+        }
+
+        stats.textContent = `งานเดือนนี้ ${totalTasks} รายการ`;
+        document.getElementById('calSelectedDateHeading').textContent = formatThaiDateHeading(state.selectedDate);
+
+        // Selected Day Holiday Badge
+        const selHoliday = getHoliday(state.selectedDate);
+        const hBadge = document.getElementById('calDayHolidayBadge');
+        if (hBadge) {
+          if (selHoliday) {
+            hBadge.textContent = `🎉 ${selHoliday.name} (${selHoliday.type})`;
+            hBadge.classList.remove('hidden');
+          } else {
+            hBadge.classList.add('hidden');
+          }
+        }
+
+        // Render Month Holidays & Festivals List
+        const mhList = document.getElementById('monthHolidaysList');
+        if (mhList) {
+          mhList.innerHTML = '';
+          const monthHolidays = [];
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dk = formatDateKey(y, m, d);
+            const h = getHoliday(dk);
+            if (h) monthHolidays.push({ dateKey: dk, day: d, ...h });
+          }
+          if (monthHolidays.length === 0) {
+            mhList.innerHTML = '<p class="text-[11px] text-slate-400">ไม่มีวันหยุดราชการหรือเทศกาลสำคัญในเดือนนี้</p>';
+          } else {
+            monthHolidays.forEach(item => {
+              const row = document.createElement('button');
+              row.type = 'button';
+              const isSel = item.dateKey === state.selectedDate;
+              row.className = `w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 transition ${
+                isSel ? 'bg-amber-100/80 text-amber-900 font-semibold' : 'bg-amber-50/50 hover:bg-amber-50 text-slate-700'
+              }`;
+              row.innerHTML = `<span class="truncate"><span class="font-semibold text-amber-700">${item.day} ${THAI_MONTHS_SHORT[m]}</span> • ${item.name}</span><span class="px-1.5 py-0.5 rounded-md bg-white text-[10px] text-amber-700 border border-amber-100 shrink-0">${item.type}</span>`;
+              row.addEventListener('click', () => {
+                state.selectedDate = item.dateKey;
+                saveState();
+                renderAll();
+              });
+              mhList.appendChild(row);
+            });
+          }
+        }
+      }
+
+      // Render Schedule
+      function renderCalDayWorkspace() {
+        const listEl = document.getElementById('calScheduleList');
+        const progressText = document.getElementById('calDayProgressText');
+        const editBtnText = document.getElementById('calEditScheduleBtnText');
+        const addForm = document.getElementById('calAddScheduleForm');
+        if (!listEl) return;
+
+        editBtnText.textContent = state.editScheduleMode ? 'เสร็จสิ้น' : 'แก้ไขตาราง';
+        if (state.editScheduleMode) addForm.classList.remove('hidden');
+
+        const tasks = (state.schedules[state.selectedDate] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
+        const doneCount = tasks.filter(t => t.done).length;
+        progressText.textContent = `${doneCount}/${tasks.length}`;
+
+        listEl.innerHTML = '';
+        if (tasks.length === 0) {
+          listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">ยังไม่มีตารางงานวันนี้</div>';
+        } else {
+          tasks.forEach(task => {
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between gap-2 p-2.5 rounded-2xl border transition ${
+              task.done ? 'bg-slate-50/70 border-slate-100' : 'bg-white border-slate-200/70 hover:border-pink-200'
+            }`;
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = task.done;
+            chk.className = 'w-4 h-4 rounded accent-[#7AA35E] cursor-pointer shrink-0';
+            chk.addEventListener('change', () => {
+              task.done = chk.checked;
+              saveState();
+              renderAll();
+            });
+
+            const timeBtn = document.createElement('button');
+            timeBtn.type = 'button';
+            timeBtn.className = `px-2 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 ${
+              state.editScheduleMode ? 'bg-pink-50 text-[#D95988] border border-pink-200' : 'bg-emerald-50 text-[#5C8242]'
+            }`;
+            timeBtn.textContent = task.time;
+            if (state.editScheduleMode) {
+              timeBtn.addEventListener('click', () => openTimePicker({ type: 'editTask', id: task.id }, task.time));
+            }
+
+            left.appendChild(chk);
+            left.appendChild(timeBtn);
+
+            if (state.editScheduleMode) {
+              const inp = document.createElement('input');
+              inp.type = 'text';
+              inp.value = task.title;
+              inp.className = 'flex-1 min-w-0 text-xs bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 outline-none';
+              inp.addEventListener('change', () => {
+                if (inp.value.trim()) {
+                  task.title = inp.value.trim();
+                  saveState();
+                  showToast('อัปเดตตารางแล้ว');
+                }
+              });
+              left.appendChild(inp);
+            } else {
+              const sp = document.createElement('span');
+              sp.className = `text-xs truncate ${task.done ? 'line-through text-slate-400' : 'text-slate-700'}`;
+              sp.textContent = task.title;
+              left.appendChild(sp);
+            }
+            row.appendChild(left);
+
+            if (state.editScheduleMode) {
+              const del = document.createElement('button');
+              del.type = 'button';
+              del.className = 'text-xs text-rose-500 hover:bg-rose-50 px-1.5 py-0.5 rounded-lg shrink-0';
+              del.textContent = 'ลบ';
+              del.addEventListener('click', () => {
+                state.schedules[state.selectedDate] = (state.schedules[state.selectedDate] || []).filter(t => t.id !== task.id);
+                saveState();
+                renderAll();
+                showToast('ลบรายการออกจากตารางแล้ว');
+              });
+              row.appendChild(del);
+            }
+            listEl.appendChild(row);
+          });
+        }
+
+        // Reminders inside Calendar View (strictly filtered to selectedDate only)
+        const calRemEl = document.getElementById('calReminderList');
+        if (calRemEl) {
+          calRemEl.innerHTML = '';
+          const rems = state.reminders
+            .filter(r => r.date === state.selectedDate)
+            .sort((a, b) => a.time.localeCompare(b.time));
+          if (rems.length === 0) {
+            calRemEl.innerHTML = `<div class="col-span-full py-5 text-center text-xs text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">ไม่มีรายการแจ้งเตือนในวันที่ ${formatShortThaiDate(state.selectedDate)}</div>`;
+          } else {
+            rems.forEach(rem => {
+              const card = document.createElement('div');
+              card.className = `p-2.5 rounded-2xl border flex items-center justify-between gap-2 ${
+                rem.active ? 'bg-white border-sky-100' : 'bg-slate-50/70 border-slate-100 opacity-75'
+              }`;
+              card.innerHTML = `<div class="min-w-0"><p class="text-xs font-semibold text-slate-800 truncate">🔔 ${rem.title}</p><p class="text-[10px] text-slate-400">${formatShortThaiDate(rem.date)} • ${rem.time} น.</p></div>`;
+              const tBtn = document.createElement('button');
+              tBtn.type = 'button';
+              tBtn.className = `w-9 h-5 p-0.5 rounded-full toggle-track flex items-center cursor-pointer shrink-0 ${rem.active ? 'bg-[#6B9BD2]' : 'bg-slate-300'}`;
+              const thumb = document.createElement('span');
+              thumb.className = `w-4 h-4 rounded-full bg-white shadow-sm toggle-thumb ${rem.active ? 'translate-x-4' : 'translate-x-0'}`;
+              tBtn.appendChild(thumb);
+              tBtn.addEventListener('click', () => {
+                rem.active = !rem.active;
+                saveState();
+                renderAll();
+                showToast(rem.active ? 'เปิดการแจ้งเตือนแล้ว' : 'ปิดการแจ้งเตือนแล้ว');
+              });
+              card.appendChild(tBtn);
+              calRemEl.appendChild(card);
+            });
+          }
+        }
+      }
+
+      function renderSchedule() {
+        const listEl = document.getElementById('scheduleList');
+        const heading = document.getElementById('schedSelectedDateHeading');
+        const progressText = document.getElementById('dayProgressText');
+        const editBtnText = document.getElementById('editScheduleBtnText');
+
+        heading.textContent = formatThaiDateHeading(state.selectedDate);
+        editBtnText.textContent = state.editScheduleMode ? 'เสร็จสิ้น' : 'แก้ไขตาราง';
+
+        const tasks = (state.schedules[state.selectedDate] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
+        const doneCount = tasks.filter(t => t.done).length;
+        progressText.textContent = `${doneCount}/${tasks.length}`;
+
+        listEl.innerHTML = '';
+        if (tasks.length === 0) {
+          listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">ยังไม่มีตารางงานในวันนี้ เพิ่มรายการใหม่ด้านบนได้เลย</div>';
+          return;
+        }
+
+        tasks.forEach(task => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition ${
+            task.done ? 'bg-slate-50/70 border-slate-100' : 'bg-white border-slate-200/70 hover:border-pink-200'
+          }`;
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = task.done;
+          chk.className = 'w-4 h-4 rounded accent-[#7AA35E] cursor-pointer shrink-0';
+          chk.addEventListener('change', () => {
+            task.done = chk.checked;
+            saveState();
+            renderAll();
+          });
+
+          const timeBtn = document.createElement('button');
+          timeBtn.type = 'button';
+          timeBtn.className = `px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 ${
+            state.editScheduleMode
+              ? 'bg-pink-50 text-[#D95988] border border-pink-200 hover:bg-pink-100 cursor-pointer'
+              : 'bg-emerald-50 text-[#5C8242]'
+          }`;
+          timeBtn.textContent = task.time;
+          if (state.editScheduleMode) {
+            timeBtn.addEventListener('click', () => openTimePicker({ type: 'editTask', id: task.id }, task.time));
+          }
+
+          left.appendChild(chk);
+          left.appendChild(timeBtn);
+
+          if (state.editScheduleMode) {
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = task.title;
+            inp.className = 'flex-1 min-w-0 text-sm bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 outline-none focus:border-pink-300';
+            inp.addEventListener('change', () => {
+              if (inp.value.trim()) {
+                task.title = inp.value.trim();
+                saveState();
+                showToast('อัปเดตตารางแล้ว');
+              }
+            });
+            left.appendChild(inp);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = `text-sm truncate ${task.done ? 'line-through text-slate-400' : 'text-slate-700'}`;
+            sp.textContent = task.title;
+            left.appendChild(sp);
+          }
+
+          row.appendChild(left);
+
+          if (state.editScheduleMode) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'px-2.5 py-1 rounded-xl text-xs text-rose-500 hover:bg-rose-50 transition shrink-0';
+            del.textContent = 'ลบ';
+            del.addEventListener('click', () => {
+              state.schedules[state.selectedDate] = (state.schedules[state.selectedDate] || []).filter(t => t.id !== task.id);
+              saveState();
+              renderAll();
+              showToast('ลบรายการออกจากตารางแล้ว');
+            });
+            row.appendChild(del);
+          }
+
+          listEl.appendChild(row);
+        });
+      }
+
+      // Render Notes (Both Calendar Drawer & Notes Tab)
+      function renderNotes() {
+        const noteObj = state.notes[state.selectedDate];
+        const calText = document.getElementById('dailyNoteTextarea');
+        const tabText = document.getElementById('notesTabTextarea');
+
+        calText.value = noteObj ? noteObj.text : '';
+        tabText.value = noteObj ? noteObj.text : '';
+        tabText.style.backgroundColor = state.noteBgColor || '#FFFDF8';
+
+        selectedNoteTag = noteObj && noteObj.tag ? noteObj.tag : 'นัดหมาย';
+        document.getElementById('notesTabDateHeading').textContent = formatThaiDateHeading(state.selectedDate);
+        updateNoteTagButtons();
+
+        // Render All Notes List
+        const listEl = document.getElementById('allNotesList');
+        const keys = Object.keys(state.notes).filter(k => state.notes[k] && state.notes[k].text.trim()).sort().reverse();
+        document.getElementById('notesCountBadge').textContent = `${keys.length} รายการ`;
+        listEl.innerHTML = '';
+
+        if (keys.length === 0) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">ยังไม่มีโน้ตที่บันทึกไว้</p>';
+        } else {
+          keys.forEach(k => {
+            const n = state.notes[k];
+            const item = document.createElement('button');
+            item.type = 'button';
+            const active = k === state.selectedDate;
+            item.className = `w-full text-left p-3 rounded-2xl border transition ${
+              active ? 'bg-pink-50/80 border-pink-200' : 'bg-white border-slate-100 hover:border-pink-200'
+            }`;
+            item.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-800">${formatShortThaiDate(k)}</span><span class="px-2 py-0.5 rounded-full text-[10px] bg-white text-[#D95988] border border-pink-100">${n.tag || 'โน้ต'}</span></div><p class="text-xs text-slate-500 truncate">${n.text}</p>`;
+            item.addEventListener('click', () => {
+              const [y, m] = k.split('-').map(Number);
+              state.viewYear = y;
+              state.viewMonth = m - 1;
+              state.selectedDate = k;
+              saveState();
+              renderAll();
+            });
+            listEl.appendChild(item);
+          });
+        }
+      }
+
+      function updateNoteTagButtons() {
+        document.querySelectorAll('.note-tag-btn').forEach(btn => {
+          const isMatch = btn.dataset.tag === selectedNoteTag;
+          btn.className = isMatch
+            ? 'note-tag-btn px-2.5 py-1 rounded-full text-[11px] font-medium border transition bg-pink-50 text-[#D95988] border-pink-200'
+            : 'note-tag-btn px-2.5 py-1 rounded-full text-[11px] font-medium border transition bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
+        });
+      }
+
+      // Render Reminders
+      function renderReminders() {
+        const listEl = document.getElementById('reminderList');
+        const badge = document.getElementById('notifBadge');
+        const dropdownList = document.getElementById('notifDropdownList');
+
+        const sorted = state.reminders.slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+        const activeReminders = sorted.filter(r => r.active);
+        const holidayAlerts = getUpcomingWeekdayHolidayAlerts();
+
+        const currentNotifSig = activeReminders.map(r => r.id).join(',') + '|' + holidayAlerts.map(h => h.id).join(',');
+        const totalNotifCount = activeReminders.length + holidayAlerts.length;
+        const isUnread = totalNotifCount > 0 && state.readNotifSignature !== currentNotifSig;
+
+        badge.textContent = totalNotifCount;
+        badge.classList.toggle('hidden', !isUnread);
+        badge.dataset.sig = currentNotifSig;
+
+        // 1-Day-Ahead Weekday Holiday Banner
+        const hBanner = document.getElementById('holidayPreAlertBanner');
+        const hText = document.getElementById('holidayPreAlertText');
+        if (hBanner && hText) {
+          const visibleAlert = holidayAlerts.find(a => a.id !== state.dismissedHolidayBannerKey);
+          if (visibleAlert) {
+            hText.textContent = `แจ้งเตือนล่วงหน้า 1 วัน: พรุ่งนี้ (${formatShortThaiDate(visibleAlert.date)}) เป็น${visibleAlert.name} (${visibleAlert.type}วันธรรมดา)`;
+            hBanner.classList.remove('hidden');
+            hBanner.dataset.alertId = visibleAlert.id;
+          } else {
+            hBanner.classList.add('hidden');
+          }
+        }
+
+        listEl.innerHTML = '';
+        if (sorted.length === 0) {
+          listEl.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">ยังไม่มีรายการแจ้งเตือน</div>';
+        } else {
+          sorted.forEach(rem => {
+            const card = document.createElement('div');
+            card.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition ${
+              rem.active ? 'bg-white border-sky-100' : 'bg-slate-50/70 border-slate-100 opacity-75'
+            }`;
+
+            const info = document.createElement('div');
+            info.className = 'flex items-center gap-3 min-w-0';
+            info.innerHTML = `<div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${rem.active ? 'bg-sky-50 text-[#6B9BD2]' : 'bg-slate-100 text-slate-400'}">🔔</div>`;
+            const textWrap = document.createElement('div');
+            textWrap.className = 'min-w-0';
+            const titleP = document.createElement('p');
+            titleP.className = 'text-xs sm:text-sm font-semibold text-slate-800 truncate';
+            titleP.textContent = rem.title;
+            const metaP = document.createElement('p');
+            metaP.className = 'text-[11px] text-slate-400';
+            metaP.textContent = `${formatShortThaiDate(rem.date)} • ${rem.time} น.`;
+            textWrap.appendChild(titleP);
+            textWrap.appendChild(metaP);
+            info.appendChild(textWrap);
+
+            const controls = document.createElement('div');
+            controls.className = 'flex items-center gap-2 shrink-0';
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = `w-10 h-5.5 p-0.5 rounded-full toggle-track flex items-center cursor-pointer ${rem.active ? 'bg-[#6B9BD2]' : 'bg-slate-300'}`;
+            const thumb = document.createElement('span');
+            thumb.className = `w-4 h-4 rounded-full bg-white shadow-sm toggle-thumb ${rem.active ? 'translate-x-[18px]' : 'translate-x-0'}`;
+            toggleBtn.appendChild(thumb);
+            toggleBtn.addEventListener('click', () => {
+              rem.active = !rem.active;
+              saveState();
+              renderAll();
+              showToast(rem.active ? 'เปิดการแจ้งเตือนแล้ว' : 'ปิดการแจ้งเตือนแล้ว');
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'text-slate-300 hover:text-rose-500 text-xs p-1 transition';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => {
+              state.reminders = state.reminders.filter(r => r.id !== rem.id);
+              saveState();
+              renderAll();
+              showToast('ลบรายการแจ้งเตือนแล้ว');
+            });
+
+            controls.appendChild(toggleBtn);
+            controls.appendChild(delBtn);
+            card.appendChild(info);
+            card.appendChild(controls);
+            listEl.appendChild(card);
+          });
+        }
+
+        dropdownList.innerHTML = '';
+        if (holidayAlerts.length > 0) {
+          holidayAlerts.forEach(ha => {
+            const hItem = document.createElement('button');
+            hItem.type = 'button';
+            hItem.className = 'w-full text-left p-2 rounded-xl bg-amber-50/80 hover:bg-amber-100/70 border border-amber-100 transition flex items-center justify-between gap-2 mb-1';
+            hItem.innerHTML = `<span class="font-semibold text-amber-800 truncate">📣 พรุ่งนี้: ${ha.name}</span><span class="text-[10px] text-amber-700 shrink-0">${formatShortThaiDate(ha.date)}</span>`;
+            hItem.addEventListener('click', () => {
+              const [y, m] = ha.date.split('-').map(Number);
+              state.viewYear = y;
+              state.viewMonth = m - 1;
+              state.selectedDate = ha.date;
+              document.getElementById('notifDropdown').classList.add('hidden');
+              switchTab('calendar');
+            });
+            dropdownList.appendChild(hItem);
+          });
+        }
+        if (activeReminders.length === 0 && holidayAlerts.length === 0) {
+          dropdownList.innerHTML = '<p class="text-slate-400 text-center py-3">ไม่มีการแจ้งเตือนที่เปิดอยู่</p>';
+        } else {
+          activeReminders.forEach(rem => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'w-full text-left p-2 rounded-xl hover:bg-pink-50/70 transition flex items-center justify-between gap-2';
+            item.innerHTML = `<span class="font-medium text-slate-700 truncate">${rem.title}</span><span class="text-[11px] text-[#4A7BB8] shrink-0">${formatShortThaiDate(rem.date)} ${rem.time}</span>`;
+            item.addEventListener('click', () => {
+              const [y, m] = rem.date.split('-').map(Number);
+              state.viewYear = y;
+              state.viewMonth = m - 1;
+              state.selectedDate = rem.date;
+              document.getElementById('notifDropdown').classList.add('hidden');
+              switchTab('reminders');
+            });
+            dropdownList.appendChild(item);
+          });
+        }
+
+        // Sound toggle UI
+        const sBtn = document.getElementById('soundToggleBtn');
+        const sThumb = document.getElementById('soundToggleThumb');
+        sBtn.className = `w-11 h-6 p-0.5 rounded-full toggle-track flex items-center cursor-pointer ${state.soundEnabled ? 'bg-[#7AA35E]' : 'bg-slate-300'}`;
+        sThumb.className = `w-5 h-5 rounded-full bg-white shadow-sm toggle-thumb ${state.soundEnabled ? 'translate-x-5' : 'translate-x-0'}`;
+      }
+
+      // Custom Time Picker
+      function initTimePickerSelects() {
+        const hrSel = document.getElementById('pickerHourSelect');
+        const minSel = document.getElementById('pickerMinSelect');
+        for (let h = 0; h < 24; h++) {
+          const opt = document.createElement('option');
+          const v = String(h).padStart(2, '0');
+          opt.value = v;
+          opt.textContent = v;
+          hrSel.appendChild(opt);
+        }
+        for (let m = 0; m < 60; m++) {
+          const opt = document.createElement('option');
+          const v = String(m).padStart(2, '0');
+          opt.value = v;
+          opt.textContent = v;
+          minSel.appendChild(opt);
+        }
+        const mHr = document.getElementById('mPickerHourSelect');
+        const mMin = document.getElementById('mPickerMinSelect');
+        for (let h = 0; h < 24; h++) {
+          const opt = document.createElement('option');
+          const v = String(h).padStart(2, '0');
+          opt.value = v;
+          opt.textContent = v;
+          mHr.appendChild(opt);
+        }
+        for (let m = 0; m < 60; m++) {
+          const opt = document.createElement('option');
+          const v = String(m).padStart(2, '0');
+          opt.value = v;
+          opt.textContent = v;
+          mMin.appendChild(opt);
+        }
+      }
+
+      function openTimePicker(target, initialTime) {
+        activeTimeTarget = target;
+        const [hh, mm] = (initialTime || '09:00').split(':');
+        document.getElementById('pickerHourSelect').value = hh;
+        document.getElementById('pickerMinSelect').value = mm;
+        document.getElementById('timePickerModal').classList.remove('hidden');
+      }
+
+      function closeTimePicker() {
+        document.getElementById('timePickerModal').classList.add('hidden');
+        activeTimeTarget = null;
+      }
+
+      function stepSelect(selectId, delta, max) {
+        const sel = document.getElementById(selectId);
+        let val = parseInt(sel.value, 10) + delta;
+        if (val < 0) val = max - 1;
+        if (val >= max) val = 0;
+        sel.value = String(val).padStart(2, '0');
+      }
+
+      function parseThaiNaturalInput(rawText) {
+        const text = rawText.trim();
+        if (!text) return null;
+
+        const now = new Date();
+        let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let dateMatched = false;
+
+        if (text.includes('มะรืน')) {
+          targetDate.setDate(targetDate.getDate() + 2);
+          dateMatched = true;
+        } else if (text.includes('พรุ่งนี้')) {
+          targetDate.setDate(targetDate.getDate() + 1);
+          dateMatched = true;
+        } else if (text.includes('วันนี้')) {
+          dateMatched = true;
+        } else {
+          // Check "วันที่ X" or "X ธ.ค." / "X ธันวาคม"
+          const monthMap = {
+            'ม.ค.': 0, 'มกราคม': 0, 'ก.พ.': 1, 'กุมภาพันธ์': 1, 'มี.ค.': 2, 'มีนาคม': 2,
+            'เม.ย.': 3, 'เมษายน': 3, 'พ.ค.': 4, 'พฤษภาคม': 4, 'มิ.ย.': 5, 'มิถุนายน': 5,
+            'ก.ค.': 6, 'กรกฎาคม': 6, 'ส.ค.': 7, 'สิงหาคม': 7, 'ก.ย.': 8, 'กันยายน': 8,
+            'ต.ค.': 9, 'ตุลาคม': 9, 'พ.ย.': 10, 'พฤศจิกายน': 10, 'ธ.ค.': 11, 'ธันวาคม': 11
+          };
+          const dmRegex = new RegExp('(\\d{1,2})\\s*(' + Object.keys(monthMap).map(k => k.replace('.', '\\.')).join('|') + ')');
+          const dmMatch = text.match(dmRegex);
+          if (dmMatch) {
+            const d = parseInt(dmMatch[1], 10);
+            const m = monthMap[dmMatch[2]];
+            if (d >= 1 && d <= 31) {
+              targetDate = new Date(state.viewYear, m, d);
+              dateMatched = true;
+            }
+          } else {
+            const dayOnlyMatch = text.match(/วันที่\s*(\d{1,2})/);
+            if (dayOnlyMatch) {
+              const d = parseInt(dayOnlyMatch[1], 10);
+              if (d >= 1 && d <= 31) {
+                targetDate = new Date(state.viewYear, state.viewMonth, d);
+                dateMatched = true;
+              }
+            }
+          }
+        }
+
+        const dateKey = dateMatched
+          ? formatDateKey(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate())
+          : state.selectedDate;
+
+        // Parse Time
+        let timeStr = '12:00';
+        let hasExplicitTime = false;
+        const hhmmMatch = text.match(/(\d{1,2})[:.](\d{2})/);
+        if (hhmmMatch) {
+          const hh = Math.min(23, Math.max(0, parseInt(hhmmMatch[1], 10)));
+          const mm = Math.min(59, Math.max(0, parseInt(hhmmMatch[2], 10)));
+          timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+          hasExplicitTime = true;
+        } else if (text.includes('เที่ยงคืน')) {
+          timeStr = '00:00';
+          hasExplicitTime = true;
+        } else if (text.includes('เที่ยง')) {
+          timeStr = '12:00';
+          hasExplicitTime = true;
+        } else {
+          const baiMatch = text.match(/บ่าย\s*(\d{1,2})/);
+          const tumMatch = text.match(/(\d{1,2})\s*ทุ่ม/);
+          const mongMatch = text.match(/(\d{1,2})\s*โมง(เย็น|เช้า)?/);
+          if (baiMatch) {
+            const h = parseInt(baiMatch[1], 10);
+            timeStr = `${String(h < 12 ? h + 12 : h).padStart(2, '0')}:00`;
+            hasExplicitTime = true;
+          } else if (tumMatch) {
+            const h = parseInt(tumMatch[1], 10);
+            timeStr = `${String(h + 18).padStart(2, '0')}:00`;
+            hasExplicitTime = true;
+          } else if (mongMatch) {
+            let h = parseInt(mongMatch[1], 10);
+            if (mongMatch[2] === 'เย็น' && h < 12) h += 12;
+            timeStr = `${String(h).padStart(2, '0')}:00`;
+            hasExplicitTime = true;
+          }
+        }
+        if (!hasExplicitTime) timeStr = '09:00';
+
+        // Auto-detect Tag
+        let tag = 'ส่วนตัว';
+        if (/นัด|เจอ|บ้านเพื่อน|หาหมอ|พบ/.test(text)) tag = 'นัดหมาย';
+        else if (/ประชุม|ส่งงาน|โปรเจกต์|ทำงาน|เรียน|สอบ/.test(text)) tag = 'งาน';
+        else if (/ด่วน|สำคัญ|ห้ามลืม/.test(text)) tag = 'สำคัญ';
+
+        // Clean Title
+        let title = text
+          .replace(/^(ฉันจะ|ฉัน|ผมจะ|ผม|เราจะ|เรา)/, '')
+          .replace(/\d{1,2}[:.]\d{2}\s*(น\.)?/g, '')
+          .replace(/(วันนี้|พรุ่งนี้|มะรืนนี้|มะรืน|เวลา|ตอน)/g, '')
+          .replace(/วันที่\s*\d{1,2}/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!title) title = text;
+
+        return { dateKey, timeStr, dateMatched, hasExplicitTime, tag, title, original: text };
+      }
+
+      let pendingSmartEntry = null;
+
+      function commitSmartEntry(dateKey, timeStr, tag, title) {
+        const [y, m] = dateKey.split('-').map(Number);
+        state.viewYear = y;
+        state.viewMonth = m - 1;
+        state.selectedDate = dateKey;
+
+        if (!state.schedules[dateKey]) state.schedules[dateKey] = [];
+        state.schedules[dateKey].push({
+          id: 's_' + Date.now(),
+          time: timeStr,
+          title,
+          done: false
+        });
+
+        const noteLine = `• ${timeStr} น. — ${title}`;
+        const existingNote = state.notes[dateKey]?.text || '';
+        state.notes[dateKey] = {
+          tag,
+          text: existingNote ? `${existingNote}\n${noteLine}` : noteLine
+        };
+
+        state.reminders.push({
+          id: 'r_' + Date.now(),
+          title,
+          date: dateKey,
+          time: timeStr,
+          active: true
+        });
+
+        saveState();
+        switchTab('calendar');
+        showToast(`✨ จัดลงปฏิทิน ${formatShortThaiDate(dateKey)} เวลา ${timeStr} น. แล้ว`);
+      }
+
+      function openMissingDateTimeModal(parsed) {
+        pendingSmartEntry = parsed;
+        document.getElementById('missingModalTitle').textContent = parsed.title;
+        document.getElementById('missingDateInput').value = parsed.dateKey;
+        const [hh, mm] = parsed.timeStr.split(':');
+        document.getElementById('mPickerHourSelect').value = hh;
+        document.getElementById('mPickerMinSelect').value = mm;
+        document.getElementById('missingTimeDirectInput').value = parsed.timeStr;
+
+        const missingParts = [];
+        if (!parsed.dateMatched) missingParts.push('วันที่');
+        if (!parsed.hasExplicitTime) missingParts.push('เวลา');
+        document.getElementById('missingModalSubtitle').textContent =
+          `ข้อความยังไม่ได้ระบุ${missingParts.join('และ')} เลือกหรือพิมพ์เพิ่มเติมได้เลยครับ`;
+
+        document.getElementById('missingDateTimeModal').classList.remove('hidden');
+      }
+
+      function applySmartQuickAdd(rawText) {
+        const parsed = parseThaiNaturalInput(rawText);
+        if (!parsed) {
+          showToast('กรุณาพิมพ์ข้อความก่อนครับ', 'error');
+          return;
+        }
+        if (!parsed.dateMatched || !parsed.hasExplicitTime) {
+          openMissingDateTimeModal(parsed);
+          return;
+        }
+        commitSmartEntry(parsed.dateKey, parsed.timeStr, parsed.tag, parsed.title);
+      }
+
+      function performSearch(query) {
+        const panel = document.getElementById('searchResultsPanel');
+        const list = document.getElementById('searchResultsList');
+        const label = document.getElementById('searchQueryLabel');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        const q = query.trim().toLowerCase();
+
+        clearBtn.classList.toggle('hidden', q.length === 0);
+        if (!q) { panel.classList.add('hidden'); return; }
+
+        label.textContent = query.trim();
+        list.innerHTML = '';
+        const matches = [];
+
+        Object.keys(state.schedules).forEach(dateKey => {
+          state.schedules[dateKey].forEach(t => {
+            if (t.title.toLowerCase().includes(q)) {
+              matches.push({ type: 'ตารางงาน', tab: 'schedule', date: dateKey, title: `${t.time} - ${t.title}` });
+            }
+          });
+        });
+        Object.keys(state.notes).forEach(dateKey => {
+          const n = state.notes[dateKey];
+          if (n && n.text.toLowerCase().includes(q)) {
+            matches.push({ type: `โน้ต (${n.tag})`, tab: 'calendar', date: dateKey, title: n.text.slice(0, 60) });
+          }
+        });
+        state.reminders.forEach(r => {
+          if (r.title.toLowerCase().includes(q)) {
+            matches.push({ type: 'แจ้งเตือน', tab: 'reminders', date: r.date, title: `${r.time} - ${r.title}` });
+          }
+        });
+
+        if (matches.length === 0) {
+          list.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-2">ไม่พบรายการที่ตรงกับคำค้นหา</p>';
+        } else {
+          matches.forEach(m => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'text-left p-3 rounded-2xl bg-white border border-slate-200 hover:border-pink-300 transition';
+            card.innerHTML = `<div class="text-[10px] font-semibold text-[#D95988] mb-0.5">${m.type} • ${formatShortThaiDate(m.date)}</div><div class="text-xs text-slate-700 truncate">${m.title}</div>`;
+            card.addEventListener('click', () => {
+              const [y, mo] = m.date.split('-').map(Number);
+              state.viewYear = y;
+              state.viewMonth = mo - 1;
+              state.selectedDate = m.date;
+              panel.classList.add('hidden');
+              switchTab(m.tab);
+            });
+            list.appendChild(card);
+          });
+        }
+        panel.classList.remove('hidden');
+      }
+
+      const HORO_WORK = [
+        'การงานและการเรียนราบรื่น มีผู้ใหญ่หรือเพื่อนร่วมงานคอยสนับสนุน',
+        'เหมาะกับการวางแผนระยะยาวและจัดระเบียบงานค้างให้เสร็จไว',
+        'ไอเดียสร้างสรรค์กำลังมาแรง ลองเสนอแนวคิดใหม่ ๆ จะได้รับการตอบรับดี',
+        'งานที่ต้องประสานงานกับคนอื่นจะสำเร็จลงตัวเป็นพิเศษ',
+        'ระวังรายละเอียดเล็กน้อยในเอกสาร ตรวจทานซ้ำอีกครั้งจะช่วยลดข้อผิดพลาด'
+      ];
+      const HORO_MONEY = [
+        'การเงินคล่องตัว มีเกณฑ์ได้รับข่าวดีหรือค่าตอบแทนที่รอคอย',
+        'เหมาะกับการออมและวางแผนงบประมาณ หลีกเลี่ยงรายจ่ายจุกจิก',
+        'มีลาภลอยเล็ก ๆ น้อย ๆ หรือได้ของถูกใจในราคาคุ้มค่า',
+        'รายรับสม่ำเสมอ หากลงทุนหรือเริ่มต้นโปรเจกต์เสริมจะค่อย ๆ เติบโต',
+        'ควรแบ่งเงินสำรองไว้ล่วงหน้า จะช่วยให้สบายใจตลอดสัปดาห์'
+      ];
+      const HORO_LOVE = [
+        'ความสัมพันธ์อบอุ่น เข้าใจกันดี คนโสดมีโอกาสเจอคนคุยถูกใจ',
+        'ควรใช้เวลาพูดคุยรับฟังกันมากขึ้น จะช่วยเติมพลังใจได้ดีเยี่ยม',
+        'เสน่ห์โดดเด่น เป็นที่รักของคนรอบข้างและเพื่อนฝูง',
+        'ความรักค่อยเป็นค่อยไปอย่างมั่นคง มีเรื่องให้ยิ้มได้ทั้งวัน',
+        'เหมาะกับการนัดทานข้าวหรือส่งข้อความทักทายคนสำคัญ'
+      ];
+      const HORO_COLORS = [
+        { name: 'ชมพูพาสเทล', hex: '#F48FB1' },
+        { name: 'ฟ้าครามอ่อน', hex: '#79A4DC' },
+        { name: 'เขียวมัทฉะ', hex: '#8FB26B' },
+        { name: 'ครีมอุ่น', hex: '#F3D6A4' },
+        { name: 'ม่วงลาเวนเดอร์', hex: '#B8A9E8' }
+      ];
+
+      function computeDailyHoroscope(dateKey, birthDay) {
+        const seedStr = `${dateKey}-${birthDay}`;
+        let hash = 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+          hash |= 0;
+        }
+        const abs = Math.abs(hash);
+        const col = HORO_COLORS[abs % HORO_COLORS.length];
+        const num1 = (abs % 9) + 1;
+        const num2 = ((abs >> 3) % 9);
+        const num3 = ((abs >> 5) % 9);
+        return {
+          work: HORO_WORK[abs % HORO_WORK.length],
+          money: HORO_MONEY[(abs >> 2) % HORO_MONEY.length],
+          love: HORO_LOVE[(abs >> 4) % HORO_LOVE.length],
+          colorName: col.name,
+          colorHex: col.hex,
+          luckyNumber: `${num1}${num2} • ${num2}${num3}`
+        };
+      }
+
+      function renderHoroscope() {
+        const bday = state.birthDay || 'อังคาร';
+        document.getElementById('horoscopeDateLabel').textContent = `คำทำนายสำหรับคนเกิดวัน${bday} ประจำ${formatThaiDateHeading(state.selectedDate)}`;
+        document.querySelectorAll('.bday-btn').forEach(btn => {
+          const active = btn.dataset.bday === bday;
+          btn.className = active
+            ? 'bday-btn py-2 px-2 rounded-2xl text-xs font-bold border bg-[#F07AA7] text-white border-[#F07AA7] shadow-sm transition'
+            : 'bday-btn py-2 px-2 rounded-2xl text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-pink-50 transition';
+        });
+
+        const h = computeDailyHoroscope(state.selectedDate, bday);
+        document.getElementById('horoWorkText').textContent = h.work;
+        document.getElementById('horoMoneyText').textContent = h.money;
+        document.getElementById('horoLoveText').textContent = h.love;
+        document.getElementById('horoLuckyColor').textContent = h.colorName;
+        document.getElementById('horoColorDot').style.backgroundColor = h.colorHex;
+        document.getElementById('horoLuckyNumber').textContent = h.luckyNumber;
+      }
+
+      function renderAll() {
+        renderSettings();
+        renderHoroscope();
+        renderHome();
+        renderCalendar();
+        renderCalDayWorkspace();
+        renderSchedule();
+        renderNotes();
+        renderReminders();
+      }
+
+      // Initialize & Bind Events
+      initTimePickerSelects();
+      switchTab(state.activeTab || 'home');
+
+      document.querySelectorAll('.sidebar-tab-btn, .mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('.goto-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.viewMonth -= 1;
+        if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
+        saveState();
+        renderCalendar();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.viewMonth += 1;
+        if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+        saveState();
+        renderCalendar();
+      });
+
+      function goToday() {
+        const now = new Date();
+        state.viewYear = now.getFullYear();
+        state.viewMonth = now.getMonth();
+        state.selectedDate = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        saveState();
+        renderAll();
+        showToast('กลับสู่วันที่ปัจจุบันแล้ว');
+      }
+      document.getElementById('todayQuickBtn').addEventListener('click', goToday);
+      document.getElementById('sidebarTodayBtn').addEventListener('click', goToday);
+
+      document.getElementById('toggleEditScheduleBtn').addEventListener('click', () => {
+        state.editScheduleMode = !state.editScheduleMode;
+        saveState();
+        renderSchedule();
+        renderCalDayWorkspace();
+      });
+      document.getElementById('calToggleEditScheduleBtn').addEventListener('click', () => {
+        state.editScheduleMode = !state.editScheduleMode;
+        if (!state.editScheduleMode) document.getElementById('calAddScheduleForm').classList.add('hidden');
+        saveState();
+        renderSchedule();
+        renderCalDayWorkspace();
+      });
+      document.getElementById('calQuickAddScheduleBtn').addEventListener('click', () => {
+        document.getElementById('calAddScheduleForm').classList.toggle('hidden');
+      });
+      document.getElementById('calOpenScheduleTimePickerBtn').addEventListener('click', () => {
+        openTimePicker('calSchedule', document.getElementById('calNewScheduleTimeDisplay').textContent);
+      });
+      document.getElementById('calSaveNewScheduleBtn').addEventListener('click', () => {
+        const inp = document.getElementById('calNewScheduleTitleInput');
+        const time = document.getElementById('calNewScheduleTimeDisplay').textContent;
+        const title = inp.value.trim();
+        if (!title) { showToast('กรุณากรอกชื่องานก่อนครับ', 'error'); return; }
+        if (!state.schedules[state.selectedDate]) state.schedules[state.selectedDate] = [];
+        state.schedules[state.selectedDate].push({ id: 's_' + Date.now(), time, title, done: false });
+        inp.value = '';
+        saveState();
+        renderAll();
+        showToast('เพิ่มตารางประจำวันแล้ว');
+      });
+      document.getElementById('openScheduleTimePickerBtn').addEventListener('click', () => {
+        openTimePicker('schedule', document.getElementById('newScheduleTimeDisplay').textContent);
+      });
+      document.getElementById('saveNewScheduleBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newScheduleTitleInput');
+        const time = document.getElementById('newScheduleTimeDisplay').textContent;
+        const title = inp.value.trim();
+        if (!title) { showToast('กรุณากรอกชื่องานก่อนครับ', 'error'); return; }
+        if (!state.schedules[state.selectedDate]) state.schedules[state.selectedDate] = [];
+        state.schedules[state.selectedDate].push({ id: 's_' + Date.now(), time, title, done: false });
+        inp.value = '';
+        saveState();
+        renderAll();
+        showToast('เพิ่มตารางประจำวันแล้ว');
+      });
+
+      document.querySelectorAll('.note-tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedNoteTag = btn.dataset.tag;
+          updateNoteTagButtons();
+        });
+      });
+
+      document.getElementById('saveNoteOnlyBtn').addEventListener('click', () => {
+        const text = document.getElementById('dailyNoteTextarea').value.trim();
+        if (!text) {
+          delete state.notes[state.selectedDate];
+        } else {
+          state.notes[state.selectedDate] = { tag: 'โน้ต', text };
+        }
+        saveState();
+        renderAll();
+        showToast('บันทึกโน้ตประจำวันเรียบร้อย');
+      });
+
+      document.getElementById('saveNoteBtn').addEventListener('click', () => {
+        const ta = document.getElementById('dailyNoteTextarea');
+        const text = ta.value.trim();
+        if (!text) {
+          showToast('กรุณาพิมพ์ข้อความหรือนัดหมายก่อนครับ', 'error');
+          return;
+        }
+        applySmartQuickAdd(text);
+        document.getElementById('smartPreviewHint').classList.add('hidden');
+      });
+
+      document.getElementById('clearNoteBtn').addEventListener('click', () => {
+        document.getElementById('dailyNoteTextarea').value = '';
+        delete state.notes[state.selectedDate];
+        saveState();
+        renderAll();
+        showToast('ล้างโน้ตของวันนี้แล้ว');
+      });
+
+      // Notes Tab formatting & save
+      document.querySelectorAll('.note-format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = document.getElementById('notesTabTextarea');
+          const prefix = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
+          ta.value += prefix + btn.dataset.insert;
+          ta.focus();
+        });
+      });
+      document.querySelectorAll('.note-bg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.noteBgColor = btn.dataset.bg;
+          saveState();
+          renderNotes();
+        });
+      });
+      document.getElementById('notesTabSaveBtn').addEventListener('click', () => {
+        const text = document.getElementById('notesTabTextarea').value.trim();
+        if (!text) delete state.notes[state.selectedDate];
+        else state.notes[state.selectedDate] = { tag: selectedNoteTag, text };
+        saveState();
+        renderAll();
+        showToast('บันทึกโน้ตเรียบร้อย');
+      });
+
+      // Reminders
+      document.getElementById('toggleAddReminderBtn').addEventListener('click', () => {
+        document.getElementById('newReminderDateInput').value = state.selectedDate;
+        document.getElementById('addReminderForm').classList.toggle('hidden');
+      });
+      document.getElementById('cancelNewReminderBtn').addEventListener('click', () => {
+        document.getElementById('addReminderForm').classList.add('hidden');
+      });
+      document.getElementById('openReminderTimePickerBtn').addEventListener('click', () => {
+        openTimePicker('reminder', document.getElementById('newReminderTimeDisplay').textContent);
+      });
+      document.getElementById('saveNewReminderBtn').addEventListener('click', () => {
+        const title = document.getElementById('newReminderTitleInput').value.trim();
+        const date = document.getElementById('newReminderDateInput').value || state.selectedDate;
+        const time = document.getElementById('newReminderTimeDisplay').textContent;
+        if (!title) { showToast('กรุณากรอกหัวข้อแจ้งเตือน', 'error'); return; }
+        state.reminders.push({ id: 'r_' + Date.now(), title, date, time, active: true });
+        document.getElementById('newReminderTitleInput').value = '';
+        document.getElementById('addReminderForm').classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast('ตั้งค่าแจ้งเตือนโน้ตแล้ว');
+      });
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderReminders();
+        showToast(state.soundEnabled ? 'เปิดเสียงและการสั่นแล้ว' : 'ปิดเสียงและการสั่นแล้ว');
+      });
+
+      // Time Picker Modal Controls
+      document.getElementById('closeTimePickerBtn').addEventListener('click', closeTimePicker);
+      document.getElementById('hourUpBtn').addEventListener('click', () => stepSelect('pickerHourSelect', 1, 24));
+      document.getElementById('hourDownBtn').addEventListener('click', () => stepSelect('pickerHourSelect', -1, 24));
+      document.getElementById('minUpBtn').addEventListener('click', () => stepSelect('pickerMinSelect', 5, 60));
+      document.getElementById('minDownBtn').addEventListener('click', () => stepSelect('pickerMinSelect', -5, 60));
+
+      document.querySelectorAll('.pre-alert-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPreAlert = btn.dataset.pre;
+          document.querySelectorAll('.pre-alert-btn').forEach(b => {
+            b.className = b.dataset.pre === selectedPreAlert
+              ? 'pre-alert-btn flex-1 py-1 rounded-lg text-[11px] bg-white border border-pink-200 text-[#D95988] font-medium'
+              : 'pre-alert-btn flex-1 py-1 rounded-lg text-[11px] bg-white border border-slate-200 text-slate-500';
+          });
+        });
+      });
+
+      document.querySelectorAll('.preset-time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [hh, mm] = btn.dataset.preset.split(':');
+          document.getElementById('pickerHourSelect').value = hh;
+          document.getElementById('pickerMinSelect').value = mm;
+        });
+      });
+
+      document.getElementById('confirmTimePickerBtn').addEventListener('click', () => {
+        const chosen = `${document.getElementById('pickerHourSelect').value}:${document.getElementById('pickerMinSelect').value}`;
+        if (activeTimeTarget === 'schedule') {
+          document.getElementById('newScheduleTimeDisplay').textContent = chosen;
+        } else if (activeTimeTarget === 'calSchedule') {
+          document.getElementById('calNewScheduleTimeDisplay').textContent = chosen;
+        } else if (activeTimeTarget === 'reminder') {
+          document.getElementById('newReminderTimeDisplay').textContent = chosen;
+        } else if (activeTimeTarget && activeTimeTarget.type === 'editTask') {
+          const task = (state.schedules[state.selectedDate] || []).find(t => t.id === activeTimeTarget.id);
+          if (task) {
+            task.time = chosen;
+            saveState();
+            renderSchedule();
+            showToast(`เปลี่ยนเวลาเป็น ${chosen} น. แล้ว`);
+          }
+        }
+        closeTimePicker();
+      });
+
+      // Notification Bell & Search
+      document.getElementById('notifBellBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dd = document.getElementById('notifDropdown');
+        dd.classList.toggle('hidden');
+        const badge = document.getElementById('notifBadge');
+        if (badge && badge.dataset.sig) {
+          state.readNotifSignature = badge.dataset.sig;
+          badge.classList.add('hidden');
+          saveState();
+        }
+      });
+
+      document.getElementById('dismissHolidayAlertBtn').addEventListener('click', () => {
+        const banner = document.getElementById('holidayPreAlertBanner');
+        if (banner && banner.dataset.alertId) {
+          state.dismissedHolidayBannerKey = banner.dataset.alertId;
+          saveState();
+          banner.classList.add('hidden');
+        }
+      });
+
+      // Settings Controls
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.themeChoice;
+          saveState();
+          renderSettings();
+          showToast('เปลี่ยนธีมสีเรียบร้อยแล้ว');
+        });
+      });
+
+      document.getElementById('settingHolidayAlertBtn').addEventListener('click', () => {
+        state.holidayAlertEnabled = !state.holidayAlertEnabled;
+        saveState();
+        renderAll();
+        showToast(state.holidayAlertEnabled ? 'เปิดแจ้งเตือนวันหยุดล่วงหน้า 1 วันแล้ว' : 'ปิดแจ้งเตือนวันหยุดล่วงหน้าแล้ว');
+      });
+
+      document.getElementById('settingSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderAll();
+        showToast(state.soundEnabled ? 'เปิดเสียงและการสั่นแล้ว' : 'ปิดเสียงและการสั่นแล้ว');
+      });
+
+      document.querySelectorAll('.weekstart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.weekStart = Number(btn.dataset.weekstart);
+          saveState();
+          renderAll();
+          showToast('อัปเดตวันเริ่มต้นสัปดาห์แล้ว');
+        });
+      });
+
+      document.querySelectorAll('.fontsize-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fontSize = btn.dataset.fontsize;
+          saveState();
+          renderSettings();
+          showToast('ปรับขนาดตัวอักษรแล้ว');
+        });
+      });
+
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'buanote-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว');
+      });
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.moods) state.moods = {};
+          state.moods[state.selectedDate] = btn.dataset.mood;
+          saveState();
+          renderHome();
+          showToast(`บันทึกอารมณ์วันนี้: ${btn.dataset.mood}`);
+        });
+      });
+
+      document.querySelectorAll('.bday-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.birthDay = btn.dataset.bday;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('saveHoroscopeToNoteBtn').addEventListener('click', () => {
+        const bday = state.birthDay || 'อังคาร';
+        const h = computeDailyHoroscope(state.selectedDate, bday);
+        const fortuneText = `🔮 ดวงวัน${bday}: ${h.work}
+💰 ${h.money}
+🎨 สีมงคล: ${h.colorName} | เลขนำโชค: ${h.luckyNumber}`;
+        const existing = state.notes[state.selectedDate]?.text || '';
+        state.notes[state.selectedDate] = {
+          tag: 'ส่วนตัว',
+          text: existing ? `${existing}
+
+${fortuneText}` : fortuneText
+        };
+        saveState();
+        renderAll();
+        showToast('บันทึกคำทำนายลงโน้ตวันนี้แล้ว');
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            state = Object.assign({}, DEFAULT_STATE, parsed);
+            saveState();
+            renderAll();
+            showToast('นำเข้าข้อมูลสำเร็จแล้ว');
+          } catch (err) {
+            showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function syncMissingSelectsToDirect() {
+        const hh = document.getElementById('mPickerHourSelect').value;
+        const mm = document.getElementById('mPickerMinSelect').value;
+        document.getElementById('missingTimeDirectInput').value = `${hh}:${mm}`;
+      }
+      document.getElementById('mPickerHourSelect').addEventListener('change', syncMissingSelectsToDirect);
+      document.getElementById('mPickerMinSelect').addEventListener('change', syncMissingSelectsToDirect);
+      document.getElementById('mHourUpBtn').addEventListener('click', () => { stepSelect('mPickerHourSelect', 1, 24); syncMissingSelectsToDirect(); });
+      document.getElementById('mHourDownBtn').addEventListener('click', () => { stepSelect('mPickerHourSelect', -1, 24); syncMissingSelectsToDirect(); });
+      document.getElementById('mMinUpBtn').addEventListener('click', () => { stepSelect('mPickerMinSelect', 5, 60); syncMissingSelectsToDirect(); });
+      document.getElementById('mMinDownBtn').addEventListener('click', () => { stepSelect('mPickerMinSelect', -5, 60); syncMissingSelectsToDirect(); });
+      document.getElementById('missingTimeDirectInput').addEventListener('input', (e) => {
+        if (e.target.value && e.target.value.includes(':')) {
+          const [hh, mm] = e.target.value.split(':');
+          document.getElementById('mPickerHourSelect').value = hh;
+          document.getElementById('mPickerMinSelect').value = mm;
+        }
+      });
+
+      document.querySelectorAll('.quick-date-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const now = new Date();
+          let dKey = state.selectedDate;
+          if (btn.dataset.qdate === 'today') {
+            dKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+          } else if (btn.dataset.qdate === 'tomorrow') {
+            const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            dKey = formatDateKey(t.getFullYear(), t.getMonth(), t.getDate());
+          }
+          document.getElementById('missingDateInput').value = dKey;
+        });
+      });
+
+      function closeMissingModal() {
+        document.getElementById('missingDateTimeModal').classList.add('hidden');
+        pendingSmartEntry = null;
+      }
+      document.getElementById('closeMissingModalBtn').addEventListener('click', closeMissingModal);
+      document.getElementById('cancelMissingModalBtn').addEventListener('click', closeMissingModal);
+      document.getElementById('confirmMissingModalBtn').addEventListener('click', () => {
+        if (!pendingSmartEntry) return;
+        const chosenDate = document.getElementById('missingDateInput').value || state.selectedDate;
+        const directTime = document.getElementById('missingTimeDirectInput').value;
+        const chosenTime = directTime && directTime.includes(':')
+          ? directTime
+          : `${document.getElementById('mPickerHourSelect').value}:${document.getElementById('mPickerMinSelect').value}`;
+        const entry = pendingSmartEntry;
+        closeMissingModal();
+        commitSmartEntry(chosenDate, chosenTime, entry.tag, entry.title);
+      });
+
+      const calNoteTa = document.getElementById('dailyNoteTextarea');
+      const smartHint = document.getElementById('smartPreviewHint');
+      calNoteTa.addEventListener('input', () => {
+        const val = calNoteTa.value.trim();
+        if (!val) { smartHint.classList.add('hidden'); return; }
+        const p = parseThaiNaturalInput(val);
+        if (p) {
+          const dateLabel = p.dateMatched ? formatShortThaiDate(p.dateKey) : formatShortThaiDate(state.selectedDate);
+          const timeLabel = p.hasExplicitTime ? `${p.timeStr} น.` : 'ยังไม่ระบุเวลา (จะขึ้นหน้าต่างให้เลือก)';
+          smartHint.textContent = `✨ ตรวจพบ: วันที่ ${dateLabel} • เวลา ${timeLabel} • "${p.title}"`;
+          smartHint.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        switchTab('settings');
+        showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว');
+      });
+      document.getElementById('closeNotifDropdown').addEventListener('click', () => {
+        document.getElementById('notifDropdown').classList.add('hidden');
+      });
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => performSearch(e.target.value));
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        searchInput.value = '';
+        performSearch('');
+      });
+      document.getElementById('closeSearchPanelBtn').addEventListener('click', () => {
+        document.getElementById('searchResultsPanel').classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
